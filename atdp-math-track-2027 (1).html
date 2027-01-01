@@ -1,0 +1,2353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ATDP Math Track - 2027 | Interactive Registration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --atdp-green: #34A874;
+      --atdp-green-dark: #1B5E3F;
+      --atdp-green-soft: #E9F7F0;
+      --atdp-green-border: #B7E4CE;
+      --card-bg: #FFFFFF;
+      --text-main: #18231F;
+      --text-muted: #546660;
+      --border-light: #DBE7E1;
+      --danger: #D64545;
+      --shadow-active: 0 24px 60px rgba(27, 94, 63, 0.13), 0 6px 18px rgba(27, 94, 63, 0.06);
+      --shadow-preview: 0 14px 34px rgba(27, 94, 63, 0.08);
+      --radius-lg: 26px;
+      --radius-md: 14px;
+      --ease-slide: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      max-width: 100vw;
+      overflow: hidden;
+      overflow: clip;
+      overscroll-behavior: none;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at 15% 15%, #EDF8F2 0%, #E3F2EA 45%, #F5FBF8 100%);
+      color: var(--text-main);
+    }
+
+    /* =========================================
+       ANIMATED MATH ICON BACKGROUND
+       ========================================= */
+    .math-bg {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .math-icon {
+      position: absolute;
+      color: var(--atdp-green);
+      opacity: 0.12;
+      will-change: transform;
+    }
+
+    .math-icon.dark {
+      color: var(--atdp-green-dark);
+      opacity: 0.085;
+    }
+
+    .icon-1 { top: 9%; left: 3%; width: 76px; animation: floatSlow 15s ease-in-out infinite; }
+    .icon-2 { top: 16%; right: 5%; width: 68px; animation: floatSpin 26s linear infinite; }
+    .icon-3 { bottom: 13%; left: 5%; width: 72px; animation: floatAlt 17s ease-in-out infinite; }
+    .icon-4 { bottom: 9%; right: 4%; width: 82px; animation: floatSlow 19s ease-in-out infinite reverse; }
+    .icon-5 { top: 50%; left: 1.5%; width: 58px; animation: floatSpin 30s linear infinite reverse; }
+    .icon-6 { top: 56%; right: 2%; width: 64px; animation: floatAlt 16s ease-in-out infinite; }
+    .icon-7 { top: 6%; left: 45%; width: 56px; animation: floatSlow 20s ease-in-out infinite; }
+    .icon-8 { bottom: 4%; left: 40%; width: 64px; animation: floatAlt 18s ease-in-out infinite reverse; }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg); }
+      50% { transform: translateY(-18px) translateX(10px) rotate(8deg); }
+    }
+
+    @keyframes floatAlt {
+      0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg); }
+      50% { transform: translateY(16px) translateX(-12px) rotate(-9deg); }
+    }
+
+    @keyframes floatSpin {
+      0% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-14px) rotate(180deg); }
+      100% { transform: translateY(0px) rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .math-icon { animation: none !important; }
+    }
+
+    /* =========================================
+       APP SHELL & TOP BAR
+       ========================================= */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      height: 100dvh;
+      width: 100%;
+      max-width: 100vw;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      overflow: clip;
+    }
+
+    .top-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 28px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(27, 94, 63, 0.08);
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+    }
+
+    .brand-logo svg {
+      height: 44px;
+      width: auto;
+      display: block;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 190px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      background: #E2EFE8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--atdp-green), var(--atdp-green-dark));
+      border-radius: 999px;
+      transition: width 0.45s var(--ease-slide);
+    }
+
+    .progress-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--atdp-green-dark);
+      white-space: nowrap;
+    }
+
+    /* =========================================
+       STAGE WITH PROMINENT RIGHT-SIDE PREVIEW TILE
+       ========================================= */
+    .stage-wrapper {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 100vw;
+      overflow: hidden;
+      overflow: clip;
+      padding: 18px 80px 24px;
+    }
+
+    .cards-stage {
+      position: relative;
+      width: 100%;
+      max-width: 1040px;
+      height: 100%;
+      max-height: 630px;
+      display: flex;
+      align-items: center;
+    }
+
+    .slide-card {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: min(640px, 68%);
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-active);
+      border: 1px solid rgba(52, 168, 116, 0.16);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 0.52s var(--ease-slide), opacity 0.45s var(--ease-slide), filter 0.45s ease, box-shadow 0.45s ease;
+      will-change: transform, opacity;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(190%) scale(0.84);
+      z-index: 0;
+    }
+
+    .slide-card.is-active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(40px) scale(1);
+      z-index: 4;
+    }
+
+    .slide-card.is-active.is-final {
+      transform: translateX(calc(50% - 140px)) scale(1);
+    }
+
+    .slide-card.is-prev {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-110%) scale(0.92);
+      z-index: 1;
+    }
+
+    /* Unmistakable Next Question Preview Tile on the right side */
+    .slide-card.is-next {
+      opacity: 0.72;
+      pointer-events: auto;
+      cursor: pointer;
+      transform: translateX(calc(100% + 56px)) scale(0.88);
+      transform-origin: left center;
+      z-index: 2;
+      box-shadow: var(--shadow-preview);
+      filter: saturate(0.82);
+      user-select: none;
+    }
+
+    .slide-card.is-next:hover {
+      opacity: 0.92;
+      transform: translateX(calc(100% + 44px)) scale(0.905);
+      filter: saturate(1);
+    }
+
+    .slide-card.is-next::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(255,255,255,0.08) 0%, rgba(244,249,246,0.58) 72%, rgba(244,249,246,0.92) 100%);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .slide-card.is-next::after {
+      content: "Up Next →";
+      position: absolute;
+      top: 18px;
+      left: 22px;
+      background: var(--atdp-green-dark);
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 6px 13px;
+      border-radius: 999px;
+      z-index: 6;
+      box-shadow: 0 6px 14px rgba(27, 94, 63, 0.25);
+    }
+
+    .slide-card.is-next .card-body,
+    .slide-card.is-next .card-footer {
+      pointer-events: none;
+    }
+
+    .slide-card.is-next .card-body {
+      padding-top: 56px;
+    }
+
+    /* Side Navigation Arrows */
+    .side-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 12;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 1.5px solid var(--atdp-green-border);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--atdp-green-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(27, 94, 63, 0.14);
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .side-nav-btn:hover:not(:disabled) {
+      background: var(--atdp-green);
+      color: #FFFFFF;
+      border-color: var(--atdp-green);
+      transform: translateY(-50%) scale(1.08);
+    }
+
+    .side-nav-btn:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .side-nav-btn.prev { left: 20px; }
+    .side-nav-btn.next { right: 20px; }
+
+    /* Card Inner Layout */
+    .card-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px 36px 24px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .card-body::-webkit-scrollbar {
+      width: 6px;
+    }
+    .card-body::-webkit-scrollbar-thumb {
+      background: #CFE5D9;
+      border-radius: 999px;
+    }
+
+    .card-footer {
+      flex-shrink: 0;
+      padding: 15px 36px 20px;
+      border-top: 1px solid #EEF5F1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #FCFDFC;
+    }
+
+    /* Typography */
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--atdp-green-dark);
+      background: var(--atdp-green-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .q-title {
+      font-size: clamp(1.18rem, 2.2vw + 0.65rem, 1.48rem);
+      font-weight: 800;
+      line-height: 1.28;
+      color: var(--text-main);
+      margin-bottom: 9px;
+      overflow-wrap: break-word;
+    }
+
+    .q-subtitle {
+      font-size: clamp(0.86rem, 0.8vw + 0.68rem, 0.94rem);
+      line-height: 1.55;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      overflow-wrap: break-word;
+    }
+
+    .highlight-name {
+      color: var(--atdp-green-dark);
+    }
+
+    /* =========================================
+       LIVE CONVERSATIONAL REACTION COMMENT BUBBLE
+       ========================================= */
+    .reaction-bubble {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #EDF9F3 0%, #E4F5EC 100%);
+      border: 0 solid var(--atdp-green-border);
+      color: var(--atdp-green-dark);
+      font-size: 0.87rem;
+      line-height: 1.45;
+      font-weight: 600;
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      padding: 0 15px;
+      margin-top: 0;
+      transform: translateY(6px);
+      transition: opacity 0.28s ease, transform 0.28s ease, max-height 0.3s ease, padding 0.28s ease, margin 0.28s ease;
+    }
+
+    .reaction-bubble.show {
+      opacity: 1;
+      max-height: 130px;
+      padding: 12px 15px;
+      margin-top: 14px;
+      border-width: 1px;
+      transform: translateY(0);
+    }
+
+    .reaction-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--atdp-green);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.8rem;
+      margin-top: 1px;
+    }
+
+    /* Inputs */
+    .input-field {
+      width: 100%;
+      padding: 15px 18px;
+      font-size: 1.02rem;
+      font-family: inherit;
+      color: var(--text-main);
+      background: #F9FCFA;
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input-field:focus {
+      border-color: var(--atdp-green);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(52, 168, 116, 0.14);
+    }
+
+    .input-field::placeholder {
+      color: #93A69E;
+    }
+
+    .error-msg {
+      display: none;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--danger);
+    }
+
+    .error-msg.visible {
+      display: block;
+    }
+
+    /* Option Buttons (Static DOM — Zero Scroll Jump) */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .options-grid.two-col {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      background: #F9FCFA;
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      color: var(--text-main);
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.12s ease;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--atdp-green);
+      background: #F1FAF5;
+    }
+
+    .opt-btn:active {
+      transform: scale(0.99);
+    }
+
+    .opt-btn.selected {
+      border-color: var(--atdp-green);
+      background: var(--atdp-green-soft);
+      box-shadow: 0 4px 14px rgba(52, 168, 116, 0.14);
+    }
+
+    .opt-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .opt-indicator {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      border-radius: 6px;
+      border: 2px solid #AFC7BC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFFFFF;
+      transition: all 0.18s ease;
+    }
+
+    .opt-indicator.radio {
+      border-radius: 50%;
+    }
+
+    .opt-btn.selected .opt-indicator {
+      background: var(--atdp-green);
+      border-color: var(--atdp-green);
+      color: #FFFFFF;
+    }
+
+    .opt-indicator svg {
+      width: 13px;
+      height: 13px;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: all 0.18s ease;
+    }
+
+    .opt-btn.selected .opt-indicator svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .opt-title {
+      font-size: 0.94rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .opt-sub {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .price-pill {
+      flex-shrink: 0;
+      font-size: 0.79rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      color: var(--atdp-green-dark);
+      border: 1px solid var(--atdp-green-border);
+    }
+
+    /* Meal sub-option for Mathleticus (revealed in place without scroll jump) */
+    .meal-choice-box {
+      display: none;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: #F4FBF7;
+      border: 1.5px solid var(--atdp-green-border);
+    }
+
+    .meal-choice-box.visible {
+      display: block;
+    }
+
+    .meal-choice-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--atdp-green-dark);
+      margin-bottom: 8px;
+    }
+
+    .meal-pills {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .meal-pill-btn {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-light);
+      background: #FFFFFF;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .meal-pill-btn.active {
+      background: var(--atdp-green);
+      border-color: var(--atdp-green);
+      color: #FFFFFF;
+    }
+
+    /* Public School Discount Toggle */
+    .discount-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: #EFF8F3;
+      border: 1px dashed var(--atdp-green);
+      margin-bottom: 14px;
+    }
+
+    .discount-text {
+      font-size: 0.85rem;
+      line-height: 1.35;
+      color: var(--atdp-green-dark);
+      font-weight: 600;
+    }
+
+    .toggle-btn {
+      flex-shrink: 0;
+      width: 48px;
+      height: 26px;
+      border-radius: 999px;
+      border: none;
+      background: #C4D9CE;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .toggle-btn::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      transition: transform 0.2s ease;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.18);
+    }
+
+    .toggle-btn.active {
+      background: var(--atdp-green);
+    }
+
+    .toggle-btn.active::after {
+      transform: translateX(22px);
+    }
+
+    /* Total Bar */
+    .total-bar {
+      margin-top: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      background: var(--atdp-green-dark);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .total-bar span {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .total-bar strong {
+      font-size: 1.18rem;
+      font-weight: 800;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--atdp-green), var(--atdp-green-dark));
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(52, 168, 116, 0.26);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(27, 94, 63, 0.30);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 18px;
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #F4F9F6;
+      border-color: var(--atdp-green);
+    }
+
+    .hint-key {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Welcome Pills */
+    .module-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 18px;
+    }
+
+    .module-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--atdp-green-dark);
+      background: var(--atdp-green-soft);
+      border: 1px solid var(--atdp-green-border);
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+
+    /* Summary & Payment */
+    .summary-box {
+      background: #F7FBF9;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      margin-bottom: 16px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 0;
+      border-bottom: 1px solid #E7F0EB;
+      font-size: 0.87rem;
+    }
+
+    .summary-row:last-child { border-bottom: none; }
+    .summary-row .s-label { color: var(--text-muted); font-weight: 500; }
+    .summary-row .s-val { font-weight: 700; text-align: right; color: var(--text-main); }
+
+    .payment-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--atdp-green-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .payment-card h4 {
+      font-size: 0.95rem;
+      color: var(--atdp-green-dark);
+      font-weight: 800;
+    }
+
+    .pay-item {
+      font-size: 0.85rem;
+      line-height: 1.45;
+      color: var(--text-main);
+      padding: 10px 12px;
+      background: #F7FBF9;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pay-link {
+      color: var(--atdp-green-dark);
+      font-weight: 700;
+      text-decoration: underline;
+      word-break: break-all;
+    }
+
+    .copy-mini {
+      border: none;
+      background: var(--atdp-green-soft);
+      color: var(--atdp-green-dark);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .copy-mini:hover {
+      background: var(--atdp-green);
+      color: #FFFFFF;
+    }
+
+    .other-wrap {
+      margin-top: 10px;
+      display: none;
+    }
+
+    .other-wrap.visible {
+      display: block;
+    }
+
+    .success-icon {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: var(--atdp-green-soft);
+      color: var(--atdp-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .mobile-nav-bar {
+      display: none;
+    }
+
+    /* =========================================
+       TABLET & MOBILE RESPONSIVENESS
+       ========================================= */
+    @media (max-width: 1024px) {
+      .stage-wrapper {
+        padding: 16px 64px 20px;
+      }
+      .slide-card {
+        width: min(560px, 76%);
+      }
+      .slide-card.is-active {
+        transform: translateX(12px) scale(1);
+      }
+      .slide-card.is-active.is-final {
+        transform: translateX(calc(50% - 120px)) scale(1);
+      }
+      .slide-card.is-next {
+        transform: translateX(calc(100% + 26px)) scale(0.88);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .top-bar {
+        padding: 10px clamp(10px, 3.2vw, 16px);
+        gap: 10px;
+      }
+
+      .brand-logo {
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+
+      .brand-logo svg {
+        height: clamp(28px, 8vw, 36px);
+        max-width: 100%;
+      }
+
+      .progress-wrap {
+        flex: 0 0 auto;
+        min-width: clamp(88px, 26vw, 120px);
+        gap: 8px;
+      }
+
+      .progress-label {
+        font-size: 0.74rem;
+      }
+
+      .stage-wrapper {
+        padding: 10px clamp(10px, 3vw, 14px) 8px;
+        justify-content: flex-start;
+      }
+
+      .cards-stage {
+        width: 100%;
+        max-width: 100%;
+        max-height: 100%;
+      }
+
+      /* Dynamically adapt card width & right-side preview peek to any phone screen width */
+      .slide-card {
+        left: 0;
+        width: calc(100% - clamp(16px, 6vw, 32px));
+        border-radius: 20px;
+      }
+
+      .slide-card.is-active,
+      .slide-card.is-active.is-final {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+
+      .slide-card.is-active.is-final {
+        width: 100%;
+      }
+
+      .slide-card.is-next {
+        transform: translate3d(calc(100% + clamp(8px, 2.5vw, 12px)), 0, 0) scale(0.95);
+        opacity: 0.58;
+      }
+
+      .slide-card.is-next::after {
+        display: none;
+      }
+
+      .slide-card.is-next .card-body {
+        padding-top: 20px;
+      }
+
+      .card-body {
+        padding: 18px clamp(14px, 4.2vw, 20px) 18px;
+      }
+
+      .card-footer {
+        display: none;
+      }
+
+      .mobile-nav-bar.is-hidden {
+        display: none;
+      }
+
+      .input-field {
+        font-size: 16px;
+        padding: 13px 14px;
+      }
+
+      .opt-btn {
+        padding: 12px 13px;
+      }
+
+      .opt-title {
+        font-size: 0.9rem;
+      }
+
+      .q-subtitle {
+        margin-bottom: 16px;
+      }
+
+      .options-grid.two-col,
+      .meal-pills {
+        grid-template-columns: 1fr;
+      }
+
+      .hint-key {
+        display: none;
+      }
+
+      .side-nav-btn {
+        display: none;
+      }
+
+      .mobile-nav-bar {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid rgba(27, 94, 63, 0.08);
+      }
+
+      .m-arrow-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 11px 16px;
+        border-radius: 12px;
+        border: 1.5px solid var(--atdp-green-border);
+        background: #FFFFFF;
+        color: var(--atdp-green-dark);
+        font-family: inherit;
+        font-size: 0.89rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .m-arrow-btn.primary {
+        background: linear-gradient(135deg, var(--atdp-green), var(--atdp-green-dark));
+        color: #FFFFFF;
+        border-color: transparent;
+        flex: 1;
+      }
+
+      .m-arrow-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .math-icon {
+        opacity: 0.08;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ANIMATED MATH BACKGROUND ICONS -->
+  <div class="math-bg" aria-hidden="true">
+    <!-- Pi Symbol -->
+    <svg class="math-icon icon-1" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+      <path d="M12 18h40M23 18v28c0 3-2 5-5 5M40 18v24c0 5 2 8 6 8"/>
+    </svg>
+    <!-- Sigma (Summation) -->
+    <svg class="math-icon dark icon-2" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M48 16v-4H16l18 20-18 20h32v-4"/>
+    </svg>
+    <!-- Coordinate Graph & Curve -->
+    <svg class="math-icon icon-3" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 52V10M12 52h42"/>
+      <path d="M18 46c8-2 12-26 20-26s8 18 16 4"/>
+    </svg>
+    <!-- Infinity -->
+    <svg class="math-icon dark icon-4" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+      <path d="M22 22c-6 0-10 4.5-10 10s4 10 10 10c9 0 11-20 20-20 6 0 10 4.5 10 10s-4 10-10 10c-9 0-11-20-20-20z"/>
+    </svg>
+    <!-- 3D Cube / Geometry -->
+    <svg class="math-icon icon-5" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round">
+      <polygon points="32,10 52,21 52,43 32,54 12,43 12,21"/>
+      <path d="M32 32v22M32 32L52 21M32 32L12 21"/>
+    </svg>
+    <!-- Math Operators Grid (+ - × ÷) -->
+    <svg class="math-icon dark icon-6" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+      <path d="M18 12v14M11 19h14"/>
+      <path d="M39 19h14"/>
+      <path d="M13 40l10 10M23 40L13 50"/>
+      <path d="M39 45h14"/>
+      <circle cx="46" cy="39" r="1.8" fill="currentColor"/>
+      <circle cx="46" cy="51" r="1.8" fill="currentColor"/>
+    </svg>
+    <!-- Square Root -->
+    <svg class="math-icon icon-7" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 36h7l7 16 10-36h20"/>
+    </svg>
+    <!-- Compass / Triangle -->
+    <svg class="math-icon dark icon-8" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="32,12 52,50 12,50"/>
+      <path d="M32 12v38"/>
+      <path d="M25 50v-7h7"/>
+    </svg>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div class="app-shell">
+    <!-- TOP BAR WITH ATDP LOGO -->
+    <header class="top-bar">
+      <div class="brand-logo" aria-label="Academic Talent Development Program">
+        <svg viewBox="0 0 360 96" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ATDP Logo">
+          <g transform="translate(48, 48)">
+            <line x1="0" y1="-10" x2="0" y2="-40" stroke="#34A874" stroke-width="5.5"/>
+            <line x1="0" y1="10" x2="0" y2="40" stroke="#34A874" stroke-width="5.5"/>
+            <line x1="-10" y1="0" x2="-40" y2="0" stroke="#34A874" stroke-width="5.5"/>
+            <line x1="10" y1="0" x2="40" y2="0" stroke="#34A874" stroke-width="5.5"/>
+            <line x1="7" y1="-7" x2="29" y2="-29" stroke="#34A874" stroke-width="5.5"/>
+            <line x1="-7" y1="7" x2="-29" y2="29" stroke="#34A874" stroke-width="5.5"/>
+            <line x1="-7" y1="-7" x2="-29" y2="-29" stroke="#34A874" stroke-width="5.5"/>
+            <line x1="7" y1="7" x2="29" y2="29" stroke="#34A874" stroke-width="5.5"/>
+            <circle cx="0" cy="0" r="7.5" fill="#FFFFFF" stroke="#34A874" stroke-width="2.2"/>
+            <circle cx="10.5" cy="-25" r="3.6" fill="#1B5E3F"/>
+            <circle cx="25" cy="-10.5" r="3.6" fill="#1B5E3F"/>
+            <circle cx="25" cy="10.5" r="3.6" fill="#1B5E3F"/>
+            <circle cx="10.5" cy="25" r="3.6" fill="#1B5E3F"/>
+            <circle cx="-10.5" cy="25" r="3.6" fill="#1B5E3F"/>
+            <circle cx="-25" cy="10.5" r="3.6" fill="#1B5E3F"/>
+            <circle cx="-25" cy="-10.5" r="3.6" fill="#1B5E3F"/>
+            <circle cx="-10.5" cy="-25" r="3.6" fill="#1B5E3F"/>
+          </g>
+          <text x="104" y="45" fill="#222629" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.2">Academic Talent</text>
+          <text x="104" y="73" fill="#222629" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.2">Development Program</text>
+        </svg>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <span class="progress-label" id="progressLabel">Welcome</span>
+      </div>
+    </header>
+
+    <!-- MAIN CAROUSEL STAGE -->
+    <main class="stage-wrapper">
+      <!-- Left Back Arrow -->
+      <button type="button" class="side-nav-btn prev" id="btnPrev" aria-label="Previous question">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+
+      <div class="cards-stage" id="cardsStage">
+
+        <!-- STEP 0: WELCOME -->
+        <section class="slide-card" data-step="0">
+          <div class="card-body">
+            <span class="step-badge">ATDP Math Track • 2027</span>
+            <h1 class="q-title">Numbers don't lie — ready to put your problem-solving skills on the world map?</h1>
+            <p class="q-subtitle">
+              Welcome to the <strong>Academic Talent Development Program — Ghana Olympiad Academy</strong>.
+              Students from Grade 1 to Grade 12 compete online in prestigious International Math Olympiads, earn Gold, Silver &amp; Bronze medals at the ATDP Awards, and qualify for in-person International Olympiads around the world.
+            </p>
+            <div class="module-pills">
+              <span class="module-pill">American Math Olympiad</span>
+              <span class="module-pill">International STEM - Math</span>
+              <span class="module-pill">Singapore Asian Math Olympiad</span>
+              <span class="module-pill">Kangaroo Math Competition</span>
+              <span class="module-pill">Spirit of Math Contest</span>
+              <span class="module-pill">Mathleticus</span>
+            </div>
+            <p class="q-subtitle" style="margin-bottom:0; font-size:0.86rem;">
+              Zero trick questions here — just 11 quick, interactive steps to get you on the 2027 Math Olympiad roster.
+            </p>
+          </div>
+          <div class="card-footer">
+            <span class="hint-key">Press <strong>Enter ↵</strong> or click the next card</span>
+            <button type="button" class="btn-primary" onclick="goNext()">
+              Let's Solve This →
+            </button>
+          </div>
+        </section>
+
+        <!-- STEP 1: EMAIL -->
+        <section class="slide-card" data-step="1">
+          <div class="card-body">
+            <span class="step-badge">Question 1 of 11 • Required</span>
+            <h2 class="q-title">Step 1 in the equation: what's the best email to reach you?</h2>
+            <p class="q-subtitle">We'll send your exam portal credentials, competition dates, and medal results straight to this inbox.</p>
+            <input type="email" id="inputEmail" class="input-field" placeholder="e.g. kwame.mensah@email.com" autocomplete="email" />
+            <div class="reaction-bubble" id="reactEmail">
+              <span class="reaction-dot">✓</span>
+              <span class="reaction-text"></span>
+            </div>
+            <div class="error-msg" id="errEmail">Please enter a valid email address so we can send your exam access.</div>
+          </div>
+          <div class="card-footer">
+            <span class="hint-key">Press <strong>Enter ↵</strong></span>
+            <button type="button" class="btn-primary" onclick="goNext()">Lock It In →</button>
+          </div>
+        </section>
+
+        <!-- STEP 2: STUDENT NAME -->
+        <section class="slide-card" data-step="2">
+          <div class="card-body">
+            <span class="step-badge">Question 2 of 11 • Required</span>
+            <h2 class="q-title">Who's the math brain behind the screen?</h2>
+            <p class="q-subtitle">Enter the student's full name exactly as it should appear on official certificates and medals.</p>
+            <input type="text" id="inputName" class="input-field" placeholder="e.g. Ama Serwaa Boateng" autocomplete="name" />
+            <div class="reaction-bubble" id="reactName">
+              <span class="reaction-dot">★</span>
+              <span class="reaction-text"></span>
+            </div>
+            <div class="error-msg" id="errName">Tell us who's competing — please enter the student's full name.</div>
+          </div>
+          <div class="card-footer">
+            <span class="hint-key">Press <strong>Enter ↵</strong></span>
+            <button type="button" class="btn-primary" onclick="goNext()">Onward →</button>
+          </div>
+        </section>
+
+        <!-- STEP 3: DATE OF BIRTH -->
+        <section class="slide-card" data-step="3">
+          <div class="card-body">
+            <span class="step-badge">Question 3 of 11 • Required</span>
+            <h2 class="q-title">Great to have you, <span class="highlight-name" data-bind="firstName">friend</span>! What date did your story begin?</h2>
+            <p class="q-subtitle">Pick your date of birth so we can match you to the exact right competition division.</p>
+            <input type="date" id="inputDob" class="input-field" />
+            <div class="reaction-bubble" id="reactDob">
+              <span class="reaction-dot">🎂</span>
+              <span class="reaction-text"></span>
+            </div>
+            <div class="error-msg" id="errDob">Please pick the student's date of birth to continue.</div>
+          </div>
+          <div class="card-footer">
+            <span class="hint-key">Press <strong>Enter ↵</strong></span>
+            <button type="button" class="btn-primary" onclick="goNext()">Continue →</button>
+          </div>
+        </section>
+
+        <!-- STEP 4: GENDER (Auto-advances) -->
+        <section class="slide-card" data-step="4">
+          <div class="card-body">
+            <span class="step-badge">Question 4 of 11 • Required</span>
+            <h2 class="q-title">Quick check for our official competitor sheet — <span class="highlight-name" data-bind="firstName">are you</span> Male or Female?</h2>
+            <p class="q-subtitle">One tap and we'll automatically advance to your grade level.</p>
+            <div class="options-grid two-col" id="genderOptions">
+              <button type="button" class="opt-btn" data-gender="Male">
+                <div class="opt-left">
+                  <span class="opt-indicator radio">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  <span class="opt-title">Male</span>
+                </div>
+              </button>
+              <button type="button" class="opt-btn" data-gender="Female">
+                <div class="opt-left">
+                  <span class="opt-indicator radio">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  <span class="opt-title">Female</span>
+                </div>
+              </button>
+            </div>
+            <div class="reaction-bubble" id="reactGender">
+              <span class="reaction-dot">✓</span>
+              <span class="reaction-text"></span>
+            </div>
+            <div class="error-msg" id="errGender">Please pick an option to continue.</div>
+          </div>
+          <div class="card-footer">
+            <span class="hint-key">Advances automatically on selection</span>
+            <button type="button" class="btn-primary" onclick="goNext()">Continue →</button>
+          </div>
+        </section>
+
+        <!-- STEP 5: GRADE (Auto-advances + Live Comment + Zero Scroll Jump) -->
+        <section class="slide-card" data-step="5">
+          <div class="card-body">
+            <span class="step-badge">Question 5 of 11 • Required</span>
+            <h2 class="q-title">Which grade level is <span class="highlight-name" data-bind="firstName">our mathlete</span> competing from in 2027?</h2>
+            <p class="q-subtitle">Select your current class below — this automatically sets your Olympiad paper level and moves you forward.</p>
+            <div class="reaction-bubble" id="reactGrade" style="margin-bottom:12px;">
+              <span class="reaction-dot">π</span>
+              <span class="reaction-text"></span>
+            </div>
+            <div class="options-grid" id="gradeOptions"></div>
+            <div class="error-msg" id="errGrade">Please select a grade level to continue.</div>
+          </div>
+          <div class="card-footer">
+            <span class="hint-key">Selecting a grade advances automatically</span>
+            <button type="button" class="btn-primary" onclick="goNext()">Continue →</button>
+          </div>
+        </section>
+
+        <!-- STEP 6: NAME OF SCHOOL -->
+        <section class="slide-card" data-step="6">
+          <div class="card-body">
+            <span class="step-badge">Question 6 of 11 • Required</span>
+            <h2 class="q-title">Which school's banner is <span class="highlight-name" data-bind="firstName">our champ</span> carrying this year?</h2>
+            <p class="q-subtitle">Write your school's full name so we can credit them on the 2027 ATDP leaderboard.</p>
+            <input type="text" id="inputSchool" class="input-field" placeholder="e.g. Presbyterian Boys' Secondary School" />
+            <div class="reaction-bubble" id="reactSchool">
+              <span class="reaction-dot">🏫</span>
+              <span class="reaction-text"></span>
+            </div>
+            <div class="error-msg" id="errSchool">Please enter the name of the school.</div>
+          </div>
+          <div class="card-footer">
+            <span class="hint-key">Press <strong>Enter ↵</strong></span>
+            <button type="button" class="btn-primary" onclick="goNext()">Continue →</button>
+          </div>
+        </section>
+
+        <!-- STEP 7: LOCATION OF SCHOOL -->
+        <section class="slide-card" data-step="7">
+          <div class="card-body">
+            <span class="step-badge">Question 7 of 11 • Required</span>
+            <h2 class="q-title">Give us the coordinates — where is <span class="highlight-name" data-bind="schoolName">your school</span> based?</h2>
+            <p class="q-subtitle">Drop your town, city, or region (e.g. Legon, Accra or Kumasi).</p>
+            <input type="text" id="inputLocation" class="input-field" placeholder="e.g. Accra, Greater Accra" />
+            <div class="reaction-bubble" id="reactLocation">
+              <span class="reaction-dot">📍</span>
+              <span class="reaction-text"></span>
+            </div>
+            <div class="error-msg" id="errLocation">Please enter the school's location.</div>
+          </div>
+          <div class="card-footer">
+            <span class="hint-key">Press <strong>Enter ↵</strong></span>
+            <button type="button" class="btn-primary" onclick="goNext()">Continue →</button>
+          </div>
+        </section>
+
+        <!-- STEP 8: GUARDIAN EMAIL -->
+        <section class="slide-card" data-step="8">
+          <div class="card-body">
+            <span class="step-badge">Question 8 of 11 • Optional</span>
+            <h2 class="q-title">Should we CC a parent or guardian on your competition updates?</h2>
+            <p class="q-subtitle">Optional — add their email if they'd like to receive exam reminders and ATDP Awards invitations too.</p>
+            <input type="email" id="inputGuardianEmail" class="input-field" placeholder="e.g. parent@email.com (optional)" />
+            <div class="reaction-bubble" id="reactGuardian">
+              <span class="reaction-dot">💌</span>
+              <span class="reaction-text"></span>
+            </div>
+            <div class="error-msg" id="errGuardianEmail">That email looks a bit off — fix it or leave it blank to skip.</div>
+          </div>
+          <div class="card-footer">
+            <span class="hint-key">Optional — press <strong>Enter ↵</strong> to continue</span>
+            <button type="button" class="btn-primary" onclick="goNext()">Continue →</button>
+          </div>
+        </section>
+
+        <!-- STEP 9: PHONE NUMBER -->
+        <section class="slide-card" data-step="9">
+          <div class="card-body">
+            <span class="step-badge">Question 9 of 11 • Optional</span>
+            <h2 class="q-title">What's your go-to phone or WhatsApp line?</h2>
+            <p class="q-subtitle">Useful for quick exam-day check-ins or matching your payment receipt fast.</p>
+            <input type="tel" id="inputPhone" class="input-field" placeholder="e.g. 059 396 7781" autocomplete="tel" />
+            <div class="reaction-bubble" id="reactPhone">
+              <span class="reaction-dot">📱</span>
+              <span class="reaction-text"></span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <span class="hint-key">Press <strong>Enter ↵</strong></span>
+            <button type="button" class="btn-primary" onclick="goNext()">Continue →</button>
+          </div>
+        </section>
+
+        <!-- STEP 10: ACCESSIBILITY / SPECIAL NEEDS -->
+        <section class="slide-card" data-step="10">
+          <div class="card-body">
+            <span class="step-badge">Question 10 of 11 • Required</span>
+            <h2 class="q-title">Before we pick your contests — do you need any special support or accommodation?</h2>
+            <p class="q-subtitle">Every mind deserves a fair, comfortable stage. Let us know if anything will help <span class="highlight-name" data-bind="firstName">you</span> perform at your best.</p>
+            <div class="options-grid" id="needsOptions"></div>
+            <div class="other-wrap" id="otherNeedWrap">
+              <input type="text" id="inputOtherNeed" class="input-field" placeholder="Tell us how we can make your experience awesome..." />
+            </div>
+            <div class="reaction-bubble" id="reactNeeds">
+              <span class="reaction-dot">💚</span>
+              <span class="reaction-text"></span>
+            </div>
+            <div class="error-msg" id="errNeeds">Please pick at least one option (select "No" if none apply).</div>
+          </div>
+          <div class="card-footer">
+            <span class="hint-key">Select all that apply</span>
+            <button type="button" class="btn-primary" onclick="goNext()">Almost Done →</button>
+          </div>
+        </section>
+
+        <!-- STEP 11: MATH OLYMPIAD SELECTION & COSTS -->
+        <section class="slide-card" data-step="11">
+          <div class="card-body">
+            <span class="step-badge">Question 11 of 11 • Math Modules</span>
+            <h2 class="q-title">Final variable, <span class="highlight-name" data-bind="firstName">mathlete</span> — choose your 2027 Math challenges!</h2>
+            <p class="q-subtitle">Select only the competition(s) you're registering and paying for — watch your total calculate live below.</p>
+
+            <div class="discount-banner">
+              <div class="discount-text">
+                Attending a Public School?<br>
+                <span style="font-weight:500; font-size:0.78rem;">Kangaroo Math &amp; Spirit of Math drop to 50 GHS each!</span>
+              </div>
+              <button type="button" class="toggle-btn" id="publicSchoolToggle" role="switch" aria-checked="false" aria-label="Public School discount"></button>
+            </div>
+
+            <div class="options-grid" id="olympiadOptions"></div>
+
+            <!-- Mathleticus Meal Selector (only shown when Mathleticus is selected) -->
+            <div class="meal-choice-box" id="mathleticusMealBox">
+              <div class="meal-choice-title">Mathleticus Meal Preference:</div>
+              <div class="meal-pills">
+                <button type="button" class="meal-pill-btn active" id="mealWithoutBtn" onclick="setMathleticusMeal(false)">Without Meal — 300 GHS</button>
+                <button type="button" class="meal-pill-btn" id="mealWithBtn" onclick="setMathleticusMeal(true)">With Meal — 350 GHS</button>
+              </div>
+            </div>
+
+            <div class="reaction-bubble" id="reactOlympiad">
+              <span class="reaction-dot">∑</span>
+              <span class="reaction-text"></span>
+            </div>
+
+            <div class="total-bar">
+              <div>
+                <span>Your 2027 Math Lineup</span><br>
+                <span id="selectedCountLabel" style="font-size:0.76rem;">0 modules selected</span>
+              </div>
+              <strong id="liveTotalDisplay">0 GHS</strong>
+            </div>
+            <div class="error-msg" id="errOlympiad">Pick at least one Math Olympiad module to lock in your spot.</div>
+          </div>
+          <div class="card-footer">
+            <span class="hint-key">Review &amp; Payment is up next</span>
+            <button type="button" class="btn-primary" onclick="goNext()">Review &amp; Pay →</button>
+          </div>
+        </section>
+
+        <!-- STEP 12: REVIEW & PAYMENT -->
+        <section class="slide-card" data-step="12">
+          <div class="card-body">
+            <span class="step-badge">Final Step • Review &amp; Payment</span>
+            <h2 class="q-title">The numbers check out, <span class="highlight-name" data-bind="firstName">champ</span>!</h2>
+            <p class="q-subtitle">Verify your details below, complete your fee via any ATDP payment channel, and hit submit.</p>
+
+            <div class="summary-box" id="summaryContainer"></div>
+
+            <div class="payment-card">
+              <h4>Official ATDP Payment Options</h4>
+
+              <div class="pay-item">
+                <div>
+                  <strong>Via Payment Link:</strong><br>
+                  <a class="pay-link" href="https://built.ac/p/Ngol9r" target="_blank" rel="noopener">https://built.ac/p/Ngol9r</a>
+                </div>
+                <a class="copy-mini" style="text-decoration:none;" href="https://built.ac/p/Ngol9r" target="_blank" rel="noopener">Open Link ↗</a>
+              </div>
+
+              <div class="pay-item">
+                <div>
+                  <strong>Via Mobile Money (MoMo):</strong> 0539757006<br>
+                  <span style="font-size:0.78rem; color:var(--text-muted);">Account Name: Academic Talent Development Program / Abel Ohene Acquaye</span>
+                </div>
+                <button type="button" class="copy-mini" onclick="copyText('0539757006', this)">Copy Number</button>
+              </div>
+
+              <div class="pay-item">
+                <div>
+                  <strong>Via Short Code:</strong> *776*100#<br>
+                  <span style="font-size:0.78rem; color:var(--text-muted);">Merchant Code: 1703 — AB Review</span>
+                </div>
+                <button type="button" class="copy-mini" onclick="copyText('*776*100#', this)">Copy Code</button>
+              </div>
+
+              <div class="pay-item" style="background:#EFF8F3; border:1px solid var(--atdp-green-border);">
+                <div>
+                  <strong>NB — Share Proof of Payment:</strong><br>
+                  WhatsApp: <a class="pay-link" href="https://wa.me/233593967781" target="_blank" rel="noopener">0593967781</a> &nbsp;|&nbsp;
+                  Email: <a class="pay-link" href="mailto:info@atdp.africa">info@atdp.africa</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="error-msg" id="errSubmit"></div>
+          </div>
+          <div class="card-footer">
+            <button type="button" class="btn-secondary" onclick="goBack()">← Edit Answers</button>
+            <button type="button" class="btn-primary" id="btnSubmitDesktop" onclick="submitForm()">Complete Registration ✓</button>
+          </div>
+        </section>
+
+        <!-- STEP 13: CONFIRMATION -->
+        <section class="slide-card is-final" data-step="13">
+          <div class="card-body">
+            <div class="success-icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <span class="step-badge">Registration Complete</span>
+            <h2 class="q-title">Q.E.D. — you're officially on the 2027 Math roster, <span class="highlight-name" data-bind="firstName">champ</span>!</h2>
+            <p class="q-subtitle">
+              We've saved your registration and we're rooting for you and <strong><span data-bind="schoolName">your school</span></strong> in the 2027 ATDP Math Track!
+              Remember to share your payment receipt via WhatsApp (<strong>0593967781</strong>) or email (<strong>info@atdp.africa</strong>).
+            </p>
+            <div class="summary-box" id="finalSummaryContainer"></div>
+            <div class="action-row">
+              <button type="button" class="btn-primary" onclick="copyFullSummary(this)">Copy Summary</button>
+              <button type="button" class="btn-secondary" onclick="downloadSummary()">Download .txt</button>
+              <button type="button" class="btn-secondary" onclick="resetForm()">Register Another Student</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Right Next Arrow -->
+      <button type="button" class="side-nav-btn next" id="btnNext" aria-label="Next question">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </main>
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR -->
+    <nav class="mobile-nav-bar" aria-label="Form navigation">
+      <button type="button" class="m-arrow-btn" id="mBtnPrev">← Back</button>
+      <button type="button" class="m-arrow-btn primary" id="mBtnNext">Let's Solve This →</button>
+    </nav>
+  </div>
+
+  <script>
+    /* ============================================================
+       CONFIGURATION — CONNECTED TO YOUR UNIVERSAL APPS SCRIPT
+       ============================================================ */
+    const APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxdHwAY9ACB-VyGtCoDuQgTJKNjyzXl-t0VDnCaADttBh5Mwbx30ei9vOH3ojo59aEz/exec";
+
+    /* =========================================
+       DATA & STATE
+       ========================================= */
+    const GRADES = [
+      { label: "Grade 1 (Primary 1 / Year 2)", tier: "primary" },
+      { label: "Grade 2 (Primary 2 / Year 3)", tier: "primary" },
+      { label: "Grade 3 (Primary 3 / Year 4)", tier: "primary" },
+      { label: "Grade 4 (Primary 4 / Year 5)", tier: "primary" },
+      { label: "Grade 5 (Primary 5 / Year 6)", tier: "primary" },
+      { label: "Grade 6 (Primary 6 / Year 7)", tier: "primary" },
+      { label: "Grade 7 (JHS 1 / Year 8)", tier: "jhs" },
+      { label: "Grade 8 (JHS 2 / Year 9)", tier: "jhs" },
+      { label: "Grade 9 (JHS 3 / Year 10)", tier: "jhs" },
+      { label: "Grade 10 (SHS 1 / Year 11)", tier: "shs" },
+      { label: "Grade 11 (SHS 2 / Year 12)", tier: "shs" },
+      { label: "Grade 12 (SHS 3 / Year 13), AS, A-level, Gap Year", tier: "shs" }
+    ];
+
+    const NEEDS = [
+      "No",
+      "Yes - Visual impairment",
+      "Yes - Hearing impairment",
+      "Yes - Physical/mobility impairment",
+      "Yes - Learning difficulty or neurodivergent condition",
+      "Other"
+    ];
+
+    const OLYMPIADS = [
+      { id: "amo", name: "American Math Olympiad", price: 300, note: "International Math Competition" },
+      { id: "intl_stem_math", name: "International STEM - Math", price: 300, note: "International STEM (Math Category)" },
+      { id: "spirit_math", name: "Spirit of Math Contest", price: 150, publicPrice: 50, note: "150 GHS • Public Schools: 50 GHS" },
+      { id: "sasmo", name: "Singapore Asian Math Olympiad", price: 300, note: "Global Problem-Solving Challenge" },
+      { id: "kangaroo", name: "Kangaroo Math Competition", price: 100, publicPrice: 50, note: "100 GHS • Public Schools: 50 GHS" },
+      { id: "mathleticus", name: "Mathleticus", price: 300, mealPrice: 350, note: "300 GHS (without meal) • 350 GHS (with meal)" }
+    ];
+
+    const state = {
+      step: 0,
+      email: "",
+      studentName: "",
+      dob: "",
+      gender: "",
+      grade: "",
+      school: "",
+      location: "",
+      guardianEmail: "",
+      phone: "",
+      needs: [],
+      otherNeed: "",
+      isPublicSchool: false,
+      mathleticusWithMeal: false,
+      olympiads: []
+    };
+
+    const TOTAL_QUESTIONS = 11;
+    let autoAdvanceTimer = null;
+    let isSubmitting = false;
+
+    const cards = Array.from(document.querySelectorAll('.slide-card'));
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const mBtnPrev = document.getElementById('mBtnPrev');
+    const mBtnNext = document.getElementById('mBtnNext');
+    const progressFill = document.getElementById('progressFill');
+    const progressLabel = document.getElementById('progressLabel');
+
+    /* =========================================
+       LIVE REACTION HELPER
+       ========================================= */
+    function setReaction(bubbleId, message) {
+      const el = document.getElementById(bubbleId);
+      if (!el) return;
+      const textEl = el.querySelector('.reaction-text');
+      if (message) {
+        textEl.textContent = message;
+        el.classList.add('show');
+      } else {
+        el.classList.remove('show');
+      }
+    }
+
+    function getFirstName() {
+      const raw = document.getElementById('inputName').value.trim();
+      return raw ? raw.split(/\s+/)[0] : 'friend';
+    }
+
+    function getModulePrice(mod) {
+      if (mod.id === 'mathleticus') {
+        return state.mathleticusWithMeal ? mod.mealPrice : mod.price;
+      }
+      if (typeof mod.publicPrice === 'number' && state.isPublicSchool) {
+        return mod.publicPrice;
+      }
+      return mod.price;
+    }
+
+    /* =========================================
+       INIT STATIC OPTIONS (ZERO SCROLL JUMP)
+       ========================================= */
+    function initOptions() {
+      const gradeWrap = document.getElementById('gradeOptions');
+      GRADES.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.dataset.grade = item.label;
+        btn.innerHTML = `
+          <div class="opt-left">
+            <span class="opt-indicator radio">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <span class="opt-title">${item.label}</span>
+          </div>
+        `;
+        btn.addEventListener('click', () => selectGrade(item));
+        gradeWrap.appendChild(btn);
+      });
+
+      document.querySelectorAll('#genderOptions .opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => selectGender(btn.dataset.gender));
+      });
+
+      const needsWrap = document.getElementById('needsOptions');
+      NEEDS.forEach(need => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.dataset.need = need;
+        btn.innerHTML = `
+          <div class="opt-left">
+            <span class="opt-indicator">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <span class="opt-title">${need}</span>
+          </div>
+        `;
+        btn.addEventListener('click', () => toggleNeed(need));
+        needsWrap.appendChild(btn);
+      });
+
+      const olyWrap = document.getElementById('olympiadOptions');
+      OLYMPIADS.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.dataset.oly = item.id;
+        btn.innerHTML = `
+          <div class="opt-left">
+            <span class="opt-indicator">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <div>
+              <div class="opt-title">${item.name}</div>
+              <div class="opt-sub">${item.note}</div>
+            </div>
+          </div>
+          <span class="price-pill" data-price-for="${item.id}">${item.price} GHS</span>
+        `;
+        btn.addEventListener('click', () => toggleOlympiad(item.id));
+        olyWrap.appendChild(btn);
+      });
+
+      const toggle = document.getElementById('publicSchoolToggle');
+      toggle.addEventListener('click', () => {
+        state.isPublicSchool = !state.isPublicSchool;
+        toggle.classList.toggle('active', state.isPublicSchool);
+        toggle.setAttribute('aria-checked', String(state.isPublicSchool));
+        refreshPricePills();
+        updateTotalDisplay();
+        updateOlympiadReaction();
+      });
+
+      cards.forEach(card => {
+        card.addEventListener('click', () => {
+          if (card.classList.contains('is-next')) {
+            goNext();
+          }
+        });
+      });
+    }
+
+    function refreshPricePills() {
+      OLYMPIADS.forEach(mod => {
+        const pill = document.querySelector(`[data-price-for="${mod.id}"]`);
+        if (pill) pill.textContent = `${getModulePrice(mod)} GHS`;
+      });
+    }
+
+    function setMathleticusMeal(withMeal) {
+      state.mathleticusWithMeal = withMeal;
+      document.getElementById('mealWithoutBtn').classList.toggle('active', !withMeal);
+      document.getElementById('mealWithBtn').classList.toggle('active', withMeal);
+      refreshPricePills();
+      updateTotalDisplay();
+    }
+
+    /* =========================================
+       LIVE INPUT REACTIONS
+       ========================================= */
+    function bindLiveReactions() {
+      document.getElementById('inputEmail').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        if (isValidEmail(val)) {
+          hideError('errEmail');
+          setReaction('reactEmail', `Equation balanced — your exam logins and results will head straight to ${val}.`);
+        } else {
+          setReaction('reactEmail', '');
+        }
+      });
+
+      document.getElementById('inputName').addEventListener('input', (e) => {
+        updatePersonalization();
+        const val = e.target.value.trim();
+        if (val.length >= 2) {
+          hideError('errName');
+          const first = val.split(/\s+/)[0];
+          setReaction('reactName', `Brilliant, ${first}! "${val}" is going to look sharp on the 2027 ATDP Math honour roll.`);
+        } else {
+          setReaction('reactName', '');
+        }
+      });
+
+      document.getElementById('inputDob').addEventListener('change', (e) => {
+        const val = e.target.value;
+        if (!val) { setReaction('reactDob', ''); return; }
+        hideError('errDob');
+        const birth = new Date(val);
+        const today = new Date();
+        let age = today.getFullYear() - birth.getFullYear();
+        const m = today.getMonth() - birth.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+        if (age >= 4 && age <= 25) {
+          setReaction('reactDob', `Calculated! At ${age}, you're right in the sweet spot for your international Math division.`);
+        } else {
+          setReaction('reactDob', `Got it! Date of birth recorded for your 2027 eligibility profile.`);
+        }
+      });
+
+      document.getElementById('inputSchool').addEventListener('input', (e) => {
+        updatePersonalization();
+        const val = e.target.value.trim();
+        if (val.length >= 3) {
+          hideError('errSchool');
+          setReaction('reactSchool', `Representing ${val}! Let's put your school right near the top of the 2027 medal table.`);
+        } else {
+          setReaction('reactSchool', '');
+        }
+      });
+
+      document.getElementById('inputLocation').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        if (val.length >= 2) {
+          hideError('errLocation');
+          setReaction('reactLocation', `Coordinates locked on ${val}! Great to have sharp problem solvers joining from your area.`);
+        } else {
+          setReaction('reactLocation', '');
+        }
+      });
+
+      document.getElementById('inputGuardianEmail').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        if (isValidEmail(val)) {
+          hideError('errGuardianEmail');
+          setReaction('reactGuardian', `Smart call — they'll get copies of your exam schedule and awards night invites too.`);
+        } else {
+          setReaction('reactGuardian', '');
+        }
+      });
+
+      document.getElementById('inputPhone').addEventListener('input', (e) => {
+        const digits = e.target.value.replace(/\D/g, '');
+        if (digits.length >= 9) {
+          setReaction('reactPhone', `Got your line! We'll only ping if you need quick exam-day or payment support.`);
+        } else {
+          setReaction('reactPhone', '');
+        }
+      });
+    }
+
+    /* =========================================
+       SELECTION HANDLERS (IN-PLACE, NO SCROLL JUMP)
+       ========================================= */
+    function selectGender(value) {
+      state.gender = value;
+      document.querySelectorAll('#genderOptions .opt-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.gender === value);
+      });
+      hideError('errGender');
+      setReaction('reactGender', `Noted, ${getFirstName()}! Next up: your grade division...`);
+      scheduleAutoAdvance(4, 520);
+    }
+
+    function selectGrade(item) {
+      state.grade = item.label;
+      document.querySelectorAll('#gradeOptions .opt-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.grade === item.label);
+      });
+      hideError('errGrade');
+
+      const first = getFirstName();
+      let comment = `Awesome choice, ${first}! Moving to the next question...`;
+      if (item.tier === 'primary') {
+        comment = `Starting strong in ${item.label.split(' (')[0]}! Early problem solvers build fearless math instincts.`;
+      } else if (item.tier === 'jhs') {
+        comment = `${item.label.split(' (')[0]} is where logic really levels up — you're going to enjoy these puzzles, ${first}!`;
+      } else if (item.tier === 'shs') {
+        comment = `Senior division energy! ${item.label.split(' (')[0]} is prime time to compete for international medals.`;
+      }
+      setReaction('reactGrade', comment);
+      scheduleAutoAdvance(5, 650);
+    }
+
+    function scheduleAutoAdvance(expectedStep, delayMs) {
+      clearTimeout(autoAdvanceTimer);
+      autoAdvanceTimer = setTimeout(() => {
+        if (state.step === expectedStep) {
+          goNext();
+        }
+      }, delayMs);
+    }
+
+    function toggleNeed(value) {
+      if (value === 'No') {
+        state.needs = state.needs.includes('No') ? [] : ['No'];
+      } else {
+        state.needs = state.needs.filter(n => n !== 'No');
+        if (state.needs.includes(value)) {
+          state.needs = state.needs.filter(n => n !== value);
+        } else {
+          state.needs.push(value);
+        }
+      }
+
+      document.querySelectorAll('#needsOptions .opt-btn').forEach(btn => {
+        btn.classList.toggle('selected', state.needs.includes(btn.dataset.need));
+      });
+
+      const otherWrap = document.getElementById('otherNeedWrap');
+      otherWrap.classList.toggle('visible', state.needs.includes('Other'));
+
+      if (state.needs.length === 0) {
+        setReaction('reactNeeds', '');
+      } else if (state.needs.includes('No')) {
+        hideError('errNeeds');
+        setReaction('reactNeeds', `All set, ${getFirstName()}! You're good to go — and our team is always a message away if anything comes up.`);
+      } else {
+        hideError('errNeeds');
+        setReaction('reactNeeds', `Thanks for sharing, ${getFirstName()}. We'll make sure everything is arranged so you can focus 100% on the math.`);
+      }
+    }
+
+    function toggleOlympiad(id) {
+      if (state.olympiads.includes(id)) {
+        state.olympiads = state.olympiads.filter(o => o !== id);
+      } else {
+        state.olympiads.push(id);
+      }
+
+      document.querySelectorAll('#olympiadOptions .opt-btn').forEach(btn => {
+        btn.classList.toggle('selected', state.olympiads.includes(btn.dataset.oly));
+      });
+
+      const mealBox = document.getElementById('mathleticusMealBox');
+      if (mealBox) {
+        mealBox.classList.toggle('visible', state.olympiads.includes('mathleticus'));
+      }
+
+      if (state.olympiads.length > 0) hideError('errOlympiad');
+      updateTotalDisplay();
+      updateOlympiadReaction();
+    }
+
+    function updateOlympiadReaction() {
+      const count = state.olympiads.length;
+      const first = getFirstName();
+      if (count === 0) {
+        setReaction('reactOlympiad', '');
+        return;
+      }
+      if (count <= 2) {
+        setReaction('reactOlympiad', `Clean strategy, ${first}! ${count} contest${count > 1 ? 's' : ''} selected — sharpen those pencils.`);
+      } else if (count <= 5) {
+        setReaction('reactOlympiad', `High-probability medalist! Entering ${count} Olympiads gives you multiple shots at the podium.`);
+      } else {
+        setReaction('reactOlympiad', `6 out of 6 — a 100% sweep, ${first}! Pure grandmaster energy for 2027.`);
+      }
+    }
+
+    function calculateTotal() {
+      return state.olympiads.reduce((sum, id) => {
+        const mod = OLYMPIADS.find(o => o.id === id);
+        return mod ? sum + getModulePrice(mod) : sum;
+      }, 0);
+    }
+
+    function updateTotalDisplay() {
+      const total = calculateTotal();
+      const count = state.olympiads.length;
+      document.getElementById('liveTotalDisplay').textContent = `${total} GHS`;
+      document.getElementById('selectedCountLabel').textContent =
+        count === 1 ? '1 module selected' : `${count} modules selected`;
+    }
+
+    /* =========================================
+       PERSONALIZATION & VALIDATION
+       ========================================= */
+    function updatePersonalization() {
+      const firstName = getFirstName();
+      const school = document.getElementById('inputSchool').value.trim() || 'your school';
+
+      document.querySelectorAll('[data-bind="firstName"]').forEach(el => {
+        el.textContent = firstName;
+      });
+      document.querySelectorAll('[data-bind="schoolName"]').forEach(el => {
+        el.textContent = school;
+      });
+    }
+
+    function showError(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('visible');
+    }
+
+    function hideError(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('visible');
+    }
+
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function validateStep(step) {
+      switch (step) {
+        case 1: {
+          const val = document.getElementById('inputEmail').value.trim();
+          if (!isValidEmail(val)) { showError('errEmail'); return false; }
+          hideError('errEmail');
+          state.email = val;
+          return true;
+        }
+        case 2: {
+          const val = document.getElementById('inputName').value.trim();
+          if (!val) { showError('errName'); return false; }
+          hideError('errName');
+          state.studentName = val;
+          updatePersonalization();
+          return true;
+        }
+        case 3: {
+          const val = document.getElementById('inputDob').value;
+          if (!val) { showError('errDob'); return false; }
+          hideError('errDob');
+          state.dob = val;
+          return true;
+        }
+        case 4: {
+          if (!state.gender) { showError('errGender'); return false; }
+          hideError('errGender');
+          return true;
+        }
+        case 5: {
+          if (!state.grade) { showError('errGrade'); return false; }
+          hideError('errGrade');
+          return true;
+        }
+        case 6: {
+          const val = document.getElementById('inputSchool').value.trim();
+          if (!val) { showError('errSchool'); return false; }
+          hideError('errSchool');
+          state.school = val;
+          updatePersonalization();
+          return true;
+        }
+        case 7: {
+          const val = document.getElementById('inputLocation').value.trim();
+          if (!val) { showError('errLocation'); return false; }
+          hideError('errLocation');
+          state.location = val;
+          return true;
+        }
+        case 8: {
+          const val = document.getElementById('inputGuardianEmail').value.trim();
+          if (val && !isValidEmail(val)) { showError('errGuardianEmail'); return false; }
+          hideError('errGuardianEmail');
+          state.guardianEmail = val;
+          return true;
+        }
+        case 9: {
+          state.phone = document.getElementById('inputPhone').value.trim();
+          return true;
+        }
+        case 10: {
+          if (state.needs.length === 0) { showError('errNeeds'); return false; }
+          hideError('errNeeds');
+          state.otherNeed = document.getElementById('inputOtherNeed').value.trim();
+          return true;
+        }
+        case 11: {
+          if (state.olympiads.length === 0) { showError('errOlympiad'); return false; }
+          hideError('errOlympiad');
+          renderSummary('summaryContainer');
+          return true;
+        }
+        default:
+          return true;
+      }
+    }
+
+    /* =========================================
+       STAGE RENDERING & NAVIGATION
+       ========================================= */
+    function renderStage() {
+      cards.forEach((card, idx) => {
+        card.classList.remove('is-active', 'is-prev', 'is-next');
+        if (idx === state.step) {
+          card.classList.add('is-active');
+        } else if (idx < state.step) {
+          card.classList.add('is-prev');
+        } else if (idx === state.step + 1 && state.step < 12) {
+          card.classList.add('is-next');
+        }
+      });
+
+      resetHorizontalScroll();
+      const activeBody = cards[state.step]?.querySelector('.card-body');
+      if (activeBody) activeBody.scrollTop = 0;
+
+      let pct = 0;
+      let label = 'Welcome';
+      if (state.step >= 1 && state.step <= TOTAL_QUESTIONS) {
+        pct = Math.round((state.step / (TOTAL_QUESTIONS + 1)) * 100);
+        label = `${state.step} / ${TOTAL_QUESTIONS}`;
+      } else if (state.step === 12) {
+        pct = 95;
+        label = 'Review';
+      } else if (state.step === 13) {
+        pct = 100;
+        label = 'Done ✓';
+      }
+      progressFill.style.width = `${pct}%`;
+      progressLabel.textContent = label;
+
+      const atStart = state.step === 0 || state.step === 13;
+      const atEnd = state.step >= 12;
+
+      btnPrev.disabled = atStart;
+      btnNext.disabled = atEnd;
+      mBtnPrev.disabled = atStart;
+
+      const mobileNavBar = document.querySelector('.mobile-nav-bar');
+      if (mobileNavBar) {
+        mobileNavBar.classList.toggle('is-hidden', state.step === 13);
+      }
+
+      if (state.step === 0) {
+        mBtnNext.textContent = "Let's Solve This →";
+        mBtnNext.disabled = false;
+      } else if (state.step === 11) {
+        mBtnNext.textContent = 'Review & Pay →';
+        mBtnNext.disabled = false;
+      } else if (state.step === 12) {
+        mBtnNext.textContent = 'Complete Registration ✓';
+        mBtnNext.disabled = false;
+      } else if (state.step === 13) {
+        mBtnNext.textContent = 'Completed ✓';
+        mBtnNext.disabled = true;
+      } else {
+        mBtnNext.textContent = 'Next →';
+        mBtnNext.disabled = false;
+      }
+
+      if (window.innerWidth > 768) {
+        const input = cards[state.step]?.querySelector('input[type="text"], input[type="email"], input[type="tel"]');
+        if (input) setTimeout(() => input.focus({ preventScroll: true }), 350);
+      }
+    }
+
+    function goNext() {
+      clearTimeout(autoAdvanceTimer);
+      if (state.step === 12) {
+        submitForm();
+        return;
+      }
+      if (state.step >= 13) return;
+      if (!validateStep(state.step)) return;
+      state.step += 1;
+      renderStage();
+    }
+
+    function goBack() {
+      clearTimeout(autoAdvanceTimer);
+      if (state.step <= 0 || state.step === 13 || isSubmitting) return;
+      state.step -= 1;
+      renderStage();
+    }
+
+    /* =========================================
+       SUMMARY, LIVE SUBMISSION & EXPORT
+       ========================================= */
+    function getNeedsText() {
+      return state.needs.map(n => (n === 'Other' && state.otherNeed ? `Other (${state.otherNeed})` : n)).join(', ');
+    }
+
+    function getSelectedModulesList() {
+      return state.olympiads.map(id => {
+        const m = OLYMPIADS.find(o => o.id === id);
+        const cost = getModulePrice(m);
+        if (m.id === 'mathleticus') {
+          const mealTag = state.mathleticusWithMeal ? 'with meal' : 'without meal';
+          return `${m.name} (${mealTag} — ${cost} GHS)`;
+        }
+        return `${m.name} (${cost} GHS)`;
+      });
+    }
+
+    function renderSummary(containerId) {
+      const total = calculateTotal();
+      const modules = getSelectedModulesList().join('<br>');
+      const rows = [
+        ['Student Name', state.studentName],
+        ['Email', state.email],
+        ['Date of Birth', state.dob],
+        ['Gender', state.gender],
+        ['Grade', state.grade],
+        ['School', `${state.school} (${state.location})`],
+        ['Guardian Email', state.guardianEmail || 'Not provided'],
+        ['Phone Number', state.phone || 'Not provided'],
+        ['Special Needs', getNeedsText()],
+        ['Selected Modules', modules],
+        ['Total Due', `<span style="color:var(--atdp-green-dark); font-size:1rem;">${total} GHS</span>`]
+      ];
+
+      document.getElementById(containerId).innerHTML = rows.map(([k, v]) => `
+        <div class="summary-row">
+          <span class="s-label">${k}</span>
+          <span class="s-val">${v}</span>
+        </div>
+      `).join('');
+    }
+
+    async function submitForm() {
+      if (isSubmitting) return;
+
+      const errEl = document.getElementById('errSubmit');
+      const submitBtn = document.getElementById('btnSubmitDesktop');
+
+      isSubmitting = true;
+      if (errEl) errEl.classList.remove('visible');
+      const origDesktopText = submitBtn ? submitBtn.textContent : 'Complete Registration ✓';
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Saving Registration...'; }
+      if (mBtnNext) { mBtnNext.disabled = true; mBtnNext.textContent = 'Saving...'; }
+
+      // Send exact module names matching Google Form checkboxes so Sheet aliases & emails work seamlessly
+      const selectedModuleNames = state.olympiads
+        .map(id => {
+          const m = OLYMPIADS.find(o => o.id === id);
+          return m ? m.name : '';
+        })
+        .filter(Boolean)
+        .join(', ');
+
+      const payload = {
+        formSource: 'ATDP_MATH_2027_WEB',
+        submittedAt: new Date().toISOString(),
+        email: state.email || document.getElementById('inputEmail').value.trim(),
+        studentName: state.studentName || document.getElementById('inputName').value.trim(),
+        dob: state.dob || document.getElementById('inputDob').value,
+        gender: state.gender,
+        grade: state.grade,
+        school: state.school || document.getElementById('inputSchool').value.trim(),
+        location: state.location || document.getElementById('inputLocation').value.trim(),
+        guardianEmail: state.guardianEmail || document.getElementById('inputGuardianEmail').value.trim(),
+        phone: state.phone || document.getElementById('inputPhone').value.trim(),
+        needs: getNeedsText(),
+        olympiads: selectedModuleNames
+      };
+
+      try {
+        const res = await fetch(APPS_SCRIPT_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await res.json();
+        if (result.status !== 'success') {
+          throw new Error(result.message || 'Could not save registration.');
+        }
+
+        renderSummary('finalSummaryContainer');
+        state.step = 13;
+        renderStage();
+      } catch (err) {
+        if (errEl) {
+          errEl.textContent = "We couldn't submit right now (" + err.message + "). Please check your internet connection and try again.";
+          errEl.classList.add('visible');
+        }
+      } finally {
+        isSubmitting = false;
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origDesktopText; }
+        if (mBtnNext && state.step === 12) {
+          mBtnNext.disabled = false;
+          mBtnNext.textContent = 'Complete Registration ✓';
+        }
+      }
+    }
+
+    function buildPlainTextSummary() {
+      const total = calculateTotal();
+      return [
+        "ATDP MATH TRACK - 2027 REGISTRATION SUMMARY",
+        "============================================",
+        `Student Name: ${state.studentName}`,
+        `Email: ${state.email}`,
+        `Date of Birth: ${state.dob}`,
+        `Gender: ${state.gender}`,
+        `Grade: ${state.grade}`,
+        `School: ${state.school}`,
+        `School Location: ${state.location}`,
+        `Guardian Email: ${state.guardianEmail || 'N/A'}`,
+        `Phone Number: ${state.phone || 'N/A'}`,
+        `Special Needs: ${getNeedsText()}`,
+        `Public School Rate: ${state.isPublicSchool ? 'Yes' : 'No'}`,
+        `Selected Modules:\n  - ${getSelectedModulesList().join('\n  - ')}`,
+        `Total Amount: ${total} GHS`,
+        "",
+        "Payment Proof: WhatsApp 0593967781 or info@atdp.africa"
+      ].join('\n');
+    }
+
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = 'Copied ✓';
+        setTimeout(() => btn.textContent = orig, 1600);
+      });
+    }
+
+    function copyFullSummary(btn) {
+      copyText(buildPlainTextSummary(), btn);
+    }
+
+    function downloadSummary() {
+      const blob = new Blob([buildPlainTextSummary()], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ATDP_MATH_2027_${(state.studentName || 'Registration').replace(/\s+/g, '_')}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetForm() {
+      Object.assign(state, {
+        step: 0, email: "", studentName: "", dob: "", gender: "", grade: "",
+        school: "", location: "", guardianEmail: "", phone: "",
+        needs: [], otherNeed: "", isPublicSchool: false, mathleticusWithMeal: false, olympiads: []
+      });
+      document.querySelectorAll('input').forEach(i => i.value = '');
+      document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+      document.querySelectorAll('.reaction-bubble').forEach(r => r.classList.remove('show'));
+      document.querySelectorAll('.error-msg').forEach(e => e.classList.remove('visible'));
+      document.getElementById('otherNeedWrap').classList.remove('visible');
+      document.getElementById('mathleticusMealBox').classList.remove('visible');
+      setMathleticusMeal(false);
+      const toggle = document.getElementById('publicSchoolToggle');
+      toggle.classList.remove('active');
+      toggle.setAttribute('aria-checked', 'false');
+      refreshPricePills();
+      updatePersonalization();
+      updateTotalDisplay();
+      renderStage();
+    }
+
+    /* =========================================
+       EVENTS & KEYBOARD SHORTCUTS
+       ========================================= */
+    btnPrev.addEventListener('click', goBack);
+    btnNext.addEventListener('click', goNext);
+    mBtnPrev.addEventListener('click', goBack);
+    mBtnNext.addEventListener('click', goNext);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        if (document.activeElement.tagName === 'BUTTON') return;
+        e.preventDefault();
+        goNext();
+      } else if (e.key === 'ArrowRight' && document.activeElement.tagName !== 'INPUT') {
+        goNext();
+      } else if (e.key === 'ArrowLeft' && document.activeElement.tagName !== 'INPUT') {
+        goBack();
+      }
+    });
+
+    // Prevent mobile browsers from shifting the stage horizontally when keyboard/autofill opens
+    function resetHorizontalScroll() {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollLeft = 0;
+      document.body.scrollLeft = 0;
+      const shell = document.querySelector('.app-shell');
+      const stage = document.querySelector('.stage-wrapper');
+      if (shell) shell.scrollLeft = 0;
+      if (stage) stage.scrollLeft = 0;
+    }
+
+    document.querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('focus', () => setTimeout(resetHorizontalScroll, 60));
+      inp.addEventListener('blur', () => setTimeout(resetHorizontalScroll, 60));
+    });
+    window.addEventListener('resize', resetHorizontalScroll);
+    window.addEventListener('orientationchange', () => setTimeout(resetHorizontalScroll, 120));
+
+    // Boot
+    initOptions();
+    bindLiveReactions();
+    renderStage();
+  </script>
+</body>
+</html>
