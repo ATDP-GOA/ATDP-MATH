@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- SheetJS for reading .xlsx / .xls / .csv files & generating Excel templates -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --atdp-green: #34A874;
@@ -118,7 +120,7 @@
       justify-content: space-between;
       gap: 16px;
       padding: 12px 28px;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.86);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid rgba(27, 94, 63, 0.08);
@@ -186,7 +188,7 @@
       width: 100%;
       max-width: 1040px;
       height: 100%;
-      max-height: 630px;
+      max-height: 640px;
       display: flex;
       align-items: center;
     }
@@ -196,7 +198,7 @@
       top: 0;
       bottom: 0;
       left: 0;
-      width: min(640px, 68%);
+      width: min(650px, 68%);
       background: var(--card-bg);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-active);
@@ -230,7 +232,6 @@
       z-index: 1;
     }
 
-    /* Unmistakable Next Question Preview Tile on the right side */
     .slide-card.is-next {
       opacity: 0.72;
       pointer-events: auto;
@@ -409,7 +410,7 @@
 
     .reaction-bubble.show {
       opacity: 1;
-      max-height: 130px;
+      max-height: 140px;
       padding: 12px 15px;
       margin-top: 14px;
       border-width: 1px;
@@ -430,11 +431,11 @@
       margin-top: 1px;
     }
 
-    /* Inputs */
-    .input-field {
+    /* Inputs & Selects */
+    .input-field, .select-field {
       width: 100%;
-      padding: 15px 18px;
-      font-size: 1.02rem;
+      padding: 14px 16px;
+      font-size: 1rem;
       font-family: inherit;
       color: var(--text-main);
       background: #F9FCFA;
@@ -444,7 +445,7 @@
       transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .input-field:focus {
+    .input-field:focus, .select-field:focus {
       border-color: var(--atdp-green);
       background: #FFFFFF;
       box-shadow: 0 0 0 4px rgba(52, 168, 116, 0.14);
@@ -554,7 +555,7 @@
 
     .opt-title {
       font-size: 0.94rem;
-      font-weight: 600;
+      font-weight: 700;
       line-height: 1.3;
     }
 
@@ -562,6 +563,7 @@
       font-size: 0.79rem;
       color: var(--text-muted);
       margin-top: 2px;
+      line-height: 1.35;
     }
 
     .price-pill {
@@ -573,6 +575,12 @@
       background: #FFFFFF;
       color: var(--atdp-green-dark);
       border: 1px solid var(--atdp-green-border);
+    }
+
+    .price-pill.free {
+      background: var(--atdp-green-dark);
+      color: #FFFFFF;
+      border-color: var(--atdp-green-dark);
     }
 
     /* Meal sub-option for Mathleticus (revealed in place without scroll jump) */
@@ -674,6 +682,157 @@
       transform: translateX(22px);
     }
 
+    /* =========================================
+       BULK STUDENT BUILDER (MANUAL + EXCEL)
+       ========================================= */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: #EEF6F2;
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .mode-tab-btn {
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab-btn.active {
+      background: #FFFFFF;
+      color: var(--atdp-green-dark);
+      box-shadow: 0 3px 10px rgba(27, 94, 63, 0.10);
+    }
+
+    .bulk-panel {
+      display: none;
+    }
+
+    .bulk-panel.active {
+      display: block;
+    }
+
+    .manual-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .manual-form-grid .full {
+      grid-column: 1 / -1;
+    }
+
+    .upload-zone {
+      border: 2px dashed var(--atdp-green);
+      background: #F4FBF7;
+      border-radius: var(--radius-md);
+      padding: 20px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .upload-zone:hover, .upload-zone.dragover {
+      background: #E6F6EE;
+      border-color: var(--atdp-green-dark);
+    }
+
+    .upload-zone h4 {
+      font-size: 0.94rem;
+      color: var(--atdp-green-dark);
+      margin-bottom: 5px;
+    }
+
+    .upload-zone p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .upload-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .roster-box {
+      margin-top: 14px;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background: #FAFDFB;
+      overflow: hidden;
+    }
+
+    .roster-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #EEF7F2;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--atdp-green-dark);
+    }
+
+    .roster-list {
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    .roster-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      border-bottom: 1px solid #ECF3EF;
+      font-size: 0.84rem;
+    }
+
+    .roster-item:last-child {
+      border-bottom: none;
+    }
+
+    .roster-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .remove-stu-btn {
+      border: none;
+      background: #FDECEC;
+      color: var(--danger);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .roster-empty {
+      padding: 16px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
     /* Total Bar */
     .total-bar {
       margin-top: 14px;
@@ -746,6 +905,11 @@
     .btn-secondary:hover {
       background: #F4F9F6;
       border-color: var(--atdp-green);
+    }
+
+    .btn-sm {
+      padding: 9px 14px;
+      font-size: 0.82rem;
     }
 
     .hint-key {
@@ -937,7 +1101,6 @@
         max-height: 100%;
       }
 
-      /* Dynamically adapt card width & right-side preview peek to any phone screen width */
       .slide-card {
         left: 0;
         width: calc(100% - clamp(16px, 6vw, 32px));
@@ -978,9 +1141,9 @@
         display: none;
       }
 
-      .input-field {
+      .input-field, .select-field {
         font-size: 16px;
-        padding: 13px 14px;
+        padding: 12px 14px;
       }
 
       .opt-btn {
@@ -996,7 +1159,8 @@
       }
 
       .options-grid.two-col,
-      .meal-pills {
+      .meal-pills,
+      .manual-form-grid {
         grid-template-columns: 1fr;
       }
 
@@ -1150,14 +1314,16 @@
 
       <div class="cards-stage" id="cardsStage">
 
-        <!-- STEP 0: WELCOME -->
-        <section class="slide-card" data-step="0">
+        <!-- =========================================
+             SHARED START: WELCOME & REGISTRATION MODE
+             ========================================= -->
+        <section class="slide-card" data-id="welcome">
           <div class="card-body">
             <span class="step-badge">ATDP Math Track • 2027</span>
             <h1 class="q-title">Numbers don't lie — ready to put your problem-solving skills on the world map?</h1>
             <p class="q-subtitle">
               Welcome to the <strong>Academic Talent Development Program — Ghana Olympiad Academy</strong>.
-              Students from Grade 1 to Grade 12 compete online in prestigious International Math Olympiads, earn Gold, Silver &amp; Bronze medals at the ATDP Awards, and qualify for in-person International Olympiads around the world.
+              Students from Grade 1 to Grade 12 compete online in prestigious International Math Olympiads across 100+ countries, earn Gold, Silver &amp; Bronze medals at the ATDP Awards, and qualify for in-person International Olympiads around the world.
             </p>
             <div class="module-pills">
               <span class="module-pill">American Math Olympiad</span>
@@ -1168,21 +1334,63 @@
               <span class="module-pill">Mathleticus</span>
             </div>
             <p class="q-subtitle" style="margin-bottom:0; font-size:0.86rem;">
-              Zero trick questions here — just 11 quick, interactive steps to get you on the 2027 Math Olympiad roster.
+              Registering solo or signing up your whole school team? Zero trick questions — just quick, interactive steps.
             </p>
           </div>
           <div class="card-footer">
             <span class="hint-key">Press <strong>Enter ↵</strong> or click the next card</span>
-            <button type="button" class="btn-primary" onclick="goNext()">
-              Let's Solve This →
-            </button>
+            <button type="button" class="btn-primary" onclick="goNext()">Let's Solve This →</button>
           </div>
         </section>
 
-        <!-- STEP 1: EMAIL -->
-        <section class="slide-card" data-step="1">
+        <!-- REGISTRATION MODE: INDIVIDUAL VS BULK -->
+        <section class="slide-card" data-id="reg-mode">
           <div class="card-body">
-            <span class="step-badge">Question 1 of 11 • Required</span>
+            <span class="step-badge">First Step • Choose Registration Type</span>
+            <h2 class="q-title">Are you registering as an Individual or doing a Bulk School Registration?</h2>
+            <p class="q-subtitle">Choose your path below — the form will adapt automatically to your setup.</p>
+            <div class="options-grid" id="regModeOptions">
+              <button type="button" class="opt-btn" data-mode="individual">
+                <div class="opt-left">
+                  <span class="opt-indicator radio">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  <div>
+                    <div class="opt-title">Individual Registration</div>
+                    <div class="opt-sub">Registering a single student (self or parent/guardian).</div>
+                  </div>
+                </div>
+              </button>
+              <button type="button" class="opt-btn" data-mode="bulk">
+                <div class="opt-left">
+                  <span class="opt-indicator radio">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  <div>
+                    <div class="opt-title">Bulk Registration (Schools &amp; Coordinators)</div>
+                    <div class="opt-sub">Register multiple students manually or upload an Excel list.</div>
+                  </div>
+                </div>
+              </button>
+            </div>
+            <div class="reaction-bubble" id="reactRegMode">
+              <span class="reaction-dot">∑</span>
+              <span class="reaction-text"></span>
+            </div>
+            <div class="error-msg" id="errRegMode">Please choose Individual or Bulk Registration to continue.</div>
+          </div>
+          <div class="card-footer">
+            <span class="hint-key">Selecting advances automatically</span>
+            <button type="button" class="btn-primary" onclick="goNext()">Continue →</button>
+          </div>
+        </section>
+
+        <!-- =========================================
+             BRANCH A: INDIVIDUAL REGISTRATION (11 Qs)
+             ========================================= -->
+        <section class="slide-card" data-id="ind-email">
+          <div class="card-body">
+            <span class="step-badge">Individual • Question 1 of 11</span>
             <h2 class="q-title">Step 1 in the equation: what's the best email to reach you?</h2>
             <p class="q-subtitle">We'll send your exam portal credentials, competition dates, and medal results straight to this inbox.</p>
             <input type="email" id="inputEmail" class="input-field" placeholder="e.g. kwame.mensah@email.com" autocomplete="email" />
@@ -1198,10 +1406,9 @@
           </div>
         </section>
 
-        <!-- STEP 2: STUDENT NAME -->
-        <section class="slide-card" data-step="2">
+        <section class="slide-card" data-id="ind-name">
           <div class="card-body">
-            <span class="step-badge">Question 2 of 11 • Required</span>
+            <span class="step-badge">Individual • Question 2 of 11</span>
             <h2 class="q-title">Who's the math brain behind the screen?</h2>
             <p class="q-subtitle">Enter the student's full name exactly as it should appear on official certificates and medals.</p>
             <input type="text" id="inputName" class="input-field" placeholder="e.g. Ama Serwaa Boateng" autocomplete="name" />
@@ -1217,10 +1424,9 @@
           </div>
         </section>
 
-        <!-- STEP 3: DATE OF BIRTH -->
-        <section class="slide-card" data-step="3">
+        <section class="slide-card" data-id="ind-dob">
           <div class="card-body">
-            <span class="step-badge">Question 3 of 11 • Required</span>
+            <span class="step-badge">Individual • Question 3 of 11</span>
             <h2 class="q-title">Great to have you, <span class="highlight-name" data-bind="firstName">friend</span>! What date did your story begin?</h2>
             <p class="q-subtitle">Pick your date of birth so we can match you to the exact right competition division.</p>
             <input type="date" id="inputDob" class="input-field" />
@@ -1236,10 +1442,9 @@
           </div>
         </section>
 
-        <!-- STEP 4: GENDER (Auto-advances) -->
-        <section class="slide-card" data-step="4">
+        <section class="slide-card" data-id="ind-gender">
           <div class="card-body">
-            <span class="step-badge">Question 4 of 11 • Required</span>
+            <span class="step-badge">Individual • Question 4 of 11</span>
             <h2 class="q-title">Quick check for our official competitor sheet — <span class="highlight-name" data-bind="firstName">are you</span> Male or Female?</h2>
             <p class="q-subtitle">One tap and we'll automatically advance to your grade level.</p>
             <div class="options-grid two-col" id="genderOptions">
@@ -1272,10 +1477,9 @@
           </div>
         </section>
 
-        <!-- STEP 5: GRADE (Auto-advances + Live Comment + Zero Scroll Jump) -->
-        <section class="slide-card" data-step="5">
+        <section class="slide-card" data-id="ind-grade">
           <div class="card-body">
-            <span class="step-badge">Question 5 of 11 • Required</span>
+            <span class="step-badge">Individual • Question 5 of 11</span>
             <h2 class="q-title">Which grade level is <span class="highlight-name" data-bind="firstName">our mathlete</span> competing from in 2027?</h2>
             <p class="q-subtitle">Select your current class below — this automatically sets your Olympiad paper level and moves you forward.</p>
             <div class="reaction-bubble" id="reactGrade" style="margin-bottom:12px;">
@@ -1291,10 +1495,9 @@
           </div>
         </section>
 
-        <!-- STEP 6: NAME OF SCHOOL -->
-        <section class="slide-card" data-step="6">
+        <section class="slide-card" data-id="ind-school">
           <div class="card-body">
-            <span class="step-badge">Question 6 of 11 • Required</span>
+            <span class="step-badge">Individual • Question 6 of 11</span>
             <h2 class="q-title">Which school's banner is <span class="highlight-name" data-bind="firstName">our champ</span> carrying this year?</h2>
             <p class="q-subtitle">Write your school's full name so we can credit them on the 2027 ATDP leaderboard.</p>
             <input type="text" id="inputSchool" class="input-field" placeholder="e.g. Presbyterian Boys' Secondary School" />
@@ -1310,10 +1513,9 @@
           </div>
         </section>
 
-        <!-- STEP 7: LOCATION OF SCHOOL -->
-        <section class="slide-card" data-step="7">
+        <section class="slide-card" data-id="ind-location">
           <div class="card-body">
-            <span class="step-badge">Question 7 of 11 • Required</span>
+            <span class="step-badge">Individual • Question 7 of 11</span>
             <h2 class="q-title">Give us the coordinates — where is <span class="highlight-name" data-bind="schoolName">your school</span> based?</h2>
             <p class="q-subtitle">Drop your town, city, or region (e.g. Legon, Accra or Kumasi).</p>
             <input type="text" id="inputLocation" class="input-field" placeholder="e.g. Accra, Greater Accra" />
@@ -1329,11 +1531,10 @@
           </div>
         </section>
 
-        <!-- STEP 8: GUARDIAN EMAIL -->
-        <section class="slide-card" data-step="8">
+        <section class="slide-card" data-id="ind-guardian">
           <div class="card-body">
-            <span class="step-badge">Question 8 of 11 • Optional</span>
-            <h2 class="q-title">Should we copy a parent or guardian on your competition updates?</h2>
+            <span class="step-badge">Individual • Question 8 of 11 • Optional</span>
+            <h2 class="q-title">Should we CC a parent or guardian on your competition updates?</h2>
             <p class="q-subtitle">Optional — add their email if they'd like to receive exam reminders and ATDP Awards invitations too.</p>
             <input type="email" id="inputGuardianEmail" class="input-field" placeholder="e.g. parent@email.com (optional)" />
             <div class="reaction-bubble" id="reactGuardian">
@@ -1348,10 +1549,9 @@
           </div>
         </section>
 
-        <!-- STEP 9: PHONE NUMBER -->
-        <section class="slide-card" data-step="9">
+        <section class="slide-card" data-id="ind-phone">
           <div class="card-body">
-            <span class="step-badge">Question 9 of 11 • Optional</span>
+            <span class="step-badge">Individual • Question 9 of 11 • Optional</span>
             <h2 class="q-title">What's your go-to phone or WhatsApp line?</h2>
             <p class="q-subtitle">Useful for quick exam-day check-ins or matching your payment receipt fast.</p>
             <input type="tel" id="inputPhone" class="input-field" placeholder="e.g. 059 396 7781" autocomplete="tel" />
@@ -1366,10 +1566,9 @@
           </div>
         </section>
 
-        <!-- STEP 10: ACCESSIBILITY / SPECIAL NEEDS -->
-        <section class="slide-card" data-step="10">
+        <section class="slide-card" data-id="ind-needs">
           <div class="card-body">
-            <span class="step-badge">Question 10 of 11 • Required</span>
+            <span class="step-badge">Individual • Question 10 of 11</span>
             <h2 class="q-title">Before we pick your contests — do you need any special support or accommodation?</h2>
             <p class="q-subtitle">Every mind deserves a fair, comfortable stage. Let us know if anything will help <span class="highlight-name" data-bind="firstName">you</span> perform at your best.</p>
             <div class="options-grid" id="needsOptions"></div>
@@ -1388,10 +1587,9 @@
           </div>
         </section>
 
-        <!-- STEP 11: MATH OLYMPIAD SELECTION & COSTS -->
-        <section class="slide-card" data-step="11">
+        <section class="slide-card" data-id="ind-modules">
           <div class="card-body">
-            <span class="step-badge">Question 11 of 11 • Math Modules</span>
+            <span class="step-badge">Individual • Question 11 of 11</span>
             <h2 class="q-title">Final variable, <span class="highlight-name" data-bind="firstName">mathlete</span> — choose your 2027 Math challenges!</h2>
             <p class="q-subtitle">Select only the competition(s) you're registering and paying for — watch your total calculate live below.</p>
 
@@ -1403,18 +1601,18 @@
               <button type="button" class="toggle-btn" id="publicSchoolToggle" role="switch" aria-checked="false" aria-label="Public School discount"></button>
             </div>
 
-            <div class="options-grid" id="olympiadOptions"></div>
+            <div class="options-grid" id="indModuleOptions"></div>
 
-            <!-- Mathleticus Meal Selector (only shown when Mathleticus is selected) -->
-            <div class="meal-choice-box" id="mathleticusMealBox">
+            <!-- Mathleticus Meal Selector (Individual) -->
+            <div class="meal-choice-box" id="indMathleticusMealBox">
               <div class="meal-choice-title">Mathleticus Meal Preference:</div>
               <div class="meal-pills">
-                <button type="button" class="meal-pill-btn active" id="mealWithoutBtn" onclick="setMathleticusMeal(false)">Without Meal — 300 GHS</button>
-                <button type="button" class="meal-pill-btn" id="mealWithBtn" onclick="setMathleticusMeal(true)">With Meal — 350 GHS</button>
+                <button type="button" class="meal-pill-btn active" id="indMealWithoutBtn" onclick="setIndMathleticusMeal(false)">Without Meal — 300 GHS</button>
+                <button type="button" class="meal-pill-btn" id="indMealWithBtn" onclick="setIndMathleticusMeal(true)">With Meal — 350 GHS</button>
               </div>
             </div>
 
-            <div class="reaction-bubble" id="reactOlympiad">
+            <div class="reaction-bubble" id="reactIndModules">
               <span class="reaction-dot">∑</span>
               <span class="reaction-text"></span>
             </div>
@@ -1422,11 +1620,11 @@
             <div class="total-bar">
               <div>
                 <span>Your 2027 Math Lineup</span><br>
-                <span id="selectedCountLabel" style="font-size:0.76rem;">0 modules selected</span>
+                <span id="indCountLabel" style="font-size:0.76rem;">0 modules selected</span>
               </div>
-              <strong id="liveTotalDisplay">0 GHS</strong>
+              <strong id="indTotalDisplay">0 GHS</strong>
             </div>
-            <div class="error-msg" id="errOlympiad">Pick at least one Math Olympiad module to lock in your spot.</div>
+            <div class="error-msg" id="errIndModules">Pick at least one Math Olympiad module to lock in your spot.</div>
           </div>
           <div class="card-footer">
             <span class="hint-key">Review &amp; Payment is up next</span>
@@ -1434,18 +1632,16 @@
           </div>
         </section>
 
-        <!-- STEP 12: REVIEW & PAYMENT -->
-        <section class="slide-card" data-step="12">
+        <section class="slide-card" data-id="ind-review">
           <div class="card-body">
             <span class="step-badge">Final Step • Review &amp; Payment</span>
             <h2 class="q-title">The numbers check out, <span class="highlight-name" data-bind="firstName">champ</span>!</h2>
             <p class="q-subtitle">Verify your details below, complete your fee via any ATDP payment channel, and hit submit.</p>
 
-            <div class="summary-box" id="summaryContainer"></div>
+            <div class="summary-box" id="indSummaryContainer"></div>
 
             <div class="payment-card">
               <h4>Official ATDP Payment Options</h4>
-
               <div class="pay-item">
                 <div>
                   <strong>Via Payment Link:</strong><br>
@@ -1453,7 +1649,6 @@
                 </div>
                 <a class="copy-mini" style="text-decoration:none;" href="https://built.ac/p/Ngol9r" target="_blank" rel="noopener">Open Link ↗</a>
               </div>
-
               <div class="pay-item">
                 <div>
                   <strong>Via Mobile Money (MoMo):</strong> 0539757006<br>
@@ -1461,7 +1656,6 @@
                 </div>
                 <button type="button" class="copy-mini" onclick="copyText('0539757006', this)">Copy Number</button>
               </div>
-
               <div class="pay-item">
                 <div>
                   <strong>Via Short Code:</strong> *776*100#<br>
@@ -1469,7 +1663,6 @@
                 </div>
                 <button type="button" class="copy-mini" onclick="copyText('*776*100#', this)">Copy Code</button>
               </div>
-
               <div class="pay-item" style="background:#EFF8F3; border:1px solid var(--atdp-green-border);">
                 <div>
                   <strong>NB — Share Proof of Payment:</strong><br>
@@ -1479,31 +1672,262 @@
               </div>
             </div>
 
-            <div class="error-msg" id="errSubmit"></div>
+            <div class="error-msg" id="errIndSubmit"></div>
           </div>
           <div class="card-footer">
             <button type="button" class="btn-secondary" onclick="goBack()">← Edit Answers</button>
-            <button type="button" class="btn-primary" id="btnSubmitDesktop" onclick="submitForm()">Complete Registration ✓</button>
+            <button type="button" class="btn-primary" id="btnSubmitInd" onclick="submitForm()">Complete Registration ✓</button>
           </div>
         </section>
 
-        <!-- STEP 13: CONFIRMATION -->
-        <section class="slide-card is-final" data-step="13">
+        <!-- =========================================
+             BRANCH B: BULK REGISTRATION (PAID / FREE)
+             ========================================= -->
+        <section class="slide-card" data-id="bulk-type">
+          <div class="card-body">
+            <span class="step-badge">Bulk Registration • Step 1 of 5</span>
+            <h2 class="q-title">Is this a Paid Bulk Registration or a Free Bulk Registration?</h2>
+            <p class="q-subtitle">Note: <strong>Free Bulk registrations</strong> are mostly reserved for <strong>Public Senior High Schools</strong>.</p>
+            <div class="options-grid" id="bulkTypeOptions">
+              <button type="button" class="opt-btn" data-bulktype="paid">
+                <div class="opt-left">
+                  <span class="opt-indicator radio">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  <div>
+                    <div class="opt-title">Paid Bulk Registration</div>
+                    <div class="opt-sub">Standard school / group entry with payment via ATDP channels.</div>
+                  </div>
+                </div>
+              </button>
+              <button type="button" class="opt-btn" data-bulktype="free">
+                <div class="opt-left">
+                  <span class="opt-indicator radio">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  <div>
+                    <div class="opt-title">Free Bulk Registration</div>
+                    <div class="opt-sub">Mostly for Public Senior High Schools &amp; approved free cohorts.</div>
+                  </div>
+                </div>
+                <span class="price-pill free">FREE</span>
+              </button>
+            </div>
+            <div class="reaction-bubble" id="reactBulkType">
+              <span class="reaction-dot">🏫</span>
+              <span class="reaction-text"></span>
+            </div>
+            <div class="error-msg" id="errBulkType">Please choose Paid Bulk or Free Bulk to continue.</div>
+          </div>
+          <div class="card-footer">
+            <span class="hint-key">Selecting advances automatically</span>
+            <button type="button" class="btn-primary" onclick="goNext()">Continue →</button>
+          </div>
+        </section>
+
+        <section class="slide-card" data-id="bulk-email">
+          <div class="card-body">
+            <span class="step-badge">Bulk Registration • Step 2 of 5</span>
+            <h2 class="q-title">What's the Coordinator's (or Math Coach's) email address?</h2>
+            <p class="q-subtitle">We'll send exam portal logins, competition schedules, and batch updates for your students right here.</p>
+            <input type="email" id="inputBulkEmail" class="input-field" placeholder="e.g. coordinator@school.edu.gh" autocomplete="email" />
+            <div class="reaction-bubble" id="reactBulkEmail">
+              <span class="reaction-dot">✓</span>
+              <span class="reaction-text"></span>
+            </div>
+            <div class="error-msg" id="errBulkEmail">Please enter a valid coordinator email address.</div>
+          </div>
+          <div class="card-footer">
+            <span class="hint-key">Press <strong>Enter ↵</strong></span>
+            <button type="button" class="btn-primary" onclick="goNext()">Continue →</button>
+          </div>
+        </section>
+
+        <section class="slide-card" data-id="bulk-school">
+          <div class="card-body">
+            <span class="step-badge">Bulk Registration • Step 3 of 5</span>
+            <h2 class="q-title">Which school are you registering this Math squad from?</h2>
+            <p class="q-subtitle">Enter the official school name — it will automatically apply to every student in this batch.</p>
+            <input type="text" id="inputBulkSchool" class="input-field" placeholder="e.g. Presbyterian Boys' Secondary School" />
+            <div class="reaction-bubble" id="reactBulkSchool">
+              <span class="reaction-dot">🎓</span>
+              <span class="reaction-text"></span>
+            </div>
+            <div class="error-msg" id="errBulkSchool">Please enter the school name.</div>
+          </div>
+          <div class="card-footer">
+            <span class="hint-key">Press <strong>Enter ↵</strong></span>
+            <button type="button" class="btn-primary" onclick="goNext()">Continue →</button>
+          </div>
+        </section>
+
+        <section class="slide-card" data-id="bulk-modules">
+          <div class="card-body">
+            <span class="step-badge">Bulk Registration • Step 4 of 5</span>
+            <h2 class="q-title">Which 2027 Math module(s) is <span class="highlight-name" data-bind="bulkSchoolName">your school</span> entering?</h2>
+            <p class="q-subtitle">Select the Math Olympiad(s) for this batch of students.</p>
+
+            <div class="discount-banner" id="bulkPublicBanner">
+              <div class="discount-text">
+                Is <span data-bind="bulkSchoolName">this</span> a Public School?<br>
+                <span style="font-weight:500; font-size:0.78rem;">Kangaroo Math &amp; Spirit of Math drop to 50 GHS per student</span>
+              </div>
+              <button type="button" class="toggle-btn" id="bulkPublicToggle" role="switch" aria-checked="false" aria-label="Public School discount"></button>
+            </div>
+
+            <div class="options-grid" id="bulkModuleOptions"></div>
+
+            <!-- Mathleticus Meal Selector (Paid Bulk only) -->
+            <div class="meal-choice-box" id="bulkMathleticusMealBox">
+              <div class="meal-choice-title">Mathleticus Meal Preference (per student):</div>
+              <div class="meal-pills">
+                <button type="button" class="meal-pill-btn active" id="bulkMealWithoutBtn" onclick="setBulkMathleticusMeal(false)">Without Meal — 300 GHS</button>
+                <button type="button" class="meal-pill-btn" id="bulkMealWithBtn" onclick="setBulkMathleticusMeal(true)">With Meal — 350 GHS</button>
+              </div>
+            </div>
+
+            <div class="reaction-bubble" id="reactBulkModules">
+              <span class="reaction-dot">∑</span>
+              <span class="reaction-text"></span>
+            </div>
+            <div class="error-msg" id="errBulkModules">Please select at least one Math Olympiad module for this batch.</div>
+          </div>
+          <div class="card-footer">
+            <span class="hint-key">Next: add students manually or upload Excel</span>
+            <button type="button" class="btn-primary" onclick="goNext()">Add Students →</button>
+          </div>
+        </section>
+
+        <section class="slide-card" data-id="bulk-students">
+          <div class="card-body">
+            <span class="step-badge">Bulk Registration • Step 5 of 5</span>
+            <h2 class="q-title">Add your Math students from <span class="highlight-name" data-bind="bulkSchoolName">your school</span></h2>
+            <p class="q-subtitle">Add students one by one or upload an Excel (`.xlsx`, `.xls`, `.csv`) sheet. You can review or remove entries before submitting.</p>
+
+            <div class="mode-tabs">
+              <button type="button" class="mode-tab-btn active" id="tabManual" onclick="switchBulkInputTab('manual')">Add Manually</button>
+              <button type="button" class="mode-tab-btn" id="tabExcel" onclick="switchBulkInputTab('excel')">Upload Excel File</button>
+            </div>
+
+            <!-- Manual Entry Panel -->
+            <div class="bulk-panel active" id="panelManual">
+              <div class="manual-form-grid">
+                <input type="text" id="mStuName" class="input-field full" placeholder="Student Full Name (e.g. Kwesi Appiah)" />
+                <select id="mStuGender" class="select-field">
+                  <option value="">Select Gender...</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+                <select id="mStuGrade" class="select-field">
+                  <option value="">Select Grade...</option>
+                </select>
+              </div>
+              <button type="button" class="btn-primary btn-sm" style="width:100%;" onclick="addManualStudent()">+ Add Student to List</button>
+              <div class="error-msg" id="errManualStu">Please fill in Student Name, Gender, and Grade before adding.</div>
+            </div>
+
+            <!-- Excel Upload Panel -->
+            <div class="bulk-panel" id="panelExcel">
+              <div class="upload-zone" id="excelDropZone">
+                <h4>Drop your Excel or CSV file here</h4>
+                <p>Columns needed: <strong>Student Name</strong>, <strong>Gender</strong>, <strong>Grade</strong></p>
+                <div class="upload-actions">
+                  <button type="button" class="btn-primary btn-sm" onclick="document.getElementById('excelFileInput').click()">Choose Excel / CSV File</button>
+                  <button type="button" class="btn-secondary btn-sm" onclick="downloadExcelTemplate()">Download Template (.xlsx)</button>
+                </div>
+                <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none;" />
+              </div>
+              <div class="error-msg" id="errExcelUpload"></div>
+            </div>
+
+            <!-- Live Student Roster -->
+            <div class="roster-box">
+              <div class="roster-header">
+                <span id="rosterCountTitle">Students Added: 0</span>
+                <button type="button" class="copy-mini" id="clearRosterBtn" style="display:none;" onclick="clearBulkStudents()">Clear All</button>
+              </div>
+              <div class="roster-list" id="bulkRosterList">
+                <div class="roster-empty">No students added yet. Add students manually or upload an Excel file above.</div>
+              </div>
+            </div>
+
+            <div class="reaction-bubble" id="reactBulkStudents">
+              <span class="reaction-dot">✓</span>
+              <span class="reaction-text"></span>
+            </div>
+            <div class="error-msg" id="errBulkStudents">Please add at least one student before continuing.</div>
+          </div>
+          <div class="card-footer">
+            <span class="hint-key">Review batch on the next card</span>
+            <button type="button" class="btn-primary" onclick="goNext()">Review Batch →</button>
+          </div>
+        </section>
+
+        <section class="slide-card" data-id="bulk-review">
+          <div class="card-body">
+            <span class="step-badge" id="bulkReviewBadge">Final Step • Bulk Review</span>
+            <h2 class="q-title">The numbers check out for <span class="highlight-name" data-bind="bulkSchoolName">your school</span>!</h2>
+            <p class="q-subtitle" id="bulkReviewSubtitle">Double-check your batch summary below and submit to register all students at once.</p>
+
+            <div class="summary-box" id="bulkSummaryContainer"></div>
+
+            <!-- Shown ONLY for Paid Bulk (no Amount Paid input!) -->
+            <div class="payment-card" id="bulkPaymentCard">
+              <h4>Official ATDP Payment Options</h4>
+              <div class="pay-item">
+                <div>
+                  <strong>Via Payment Link:</strong><br>
+                  <a class="pay-link" href="https://built.ac/p/Ngol9r" target="_blank" rel="noopener">https://built.ac/p/Ngol9r</a>
+                </div>
+                <a class="copy-mini" style="text-decoration:none;" href="https://built.ac/p/Ngol9r" target="_blank" rel="noopener">Open Link ↗</a>
+              </div>
+              <div class="pay-item">
+                <div>
+                  <strong>Via Mobile Money (MoMo):</strong> 0539757006<br>
+                  <span style="font-size:0.78rem; color:var(--text-muted);">Account Name: Academic Talent Development Program / Abel Ohene Acquaye</span>
+                </div>
+                <button type="button" class="copy-mini" onclick="copyText('0539757006', this)">Copy Number</button>
+              </div>
+              <div class="pay-item">
+                <div>
+                  <strong>Via Short Code:</strong> *776*100#<br>
+                  <span style="font-size:0.78rem; color:var(--text-muted);">Merchant Code: 1703 — AB Review</span>
+                </div>
+                <button type="button" class="copy-mini" onclick="copyText('*776*100#', this)">Copy Code</button>
+              </div>
+              <div class="pay-item" style="background:#EFF8F3; border:1px solid var(--atdp-green-border);">
+                <div>
+                  <strong>NB — Share Proof of Payment:</strong><br>
+                  WhatsApp: <a class="pay-link" href="https://wa.me/233593967781" target="_blank" rel="noopener">0593967781</a> &nbsp;|&nbsp;
+                  Email: <a class="pay-link" href="mailto:info@atdp.africa">info@atdp.africa</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="error-msg" id="errBulkSubmit"></div>
+          </div>
+          <div class="card-footer">
+            <button type="button" class="btn-secondary" onclick="goBack()">← Edit Students</button>
+            <button type="button" class="btn-primary" id="btnSubmitBulk" onclick="submitForm()">Submit Bulk Registration ✓</button>
+          </div>
+        </section>
+
+        <!-- =========================================
+             SHARED FINAL CONFIRMATION
+             ========================================= -->
+        <section class="slide-card is-final" data-id="done">
           <div class="card-body">
             <div class="success-icon">
               <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             </div>
             <span class="step-badge">Registration Complete</span>
-            <h2 class="q-title">Q.E.D. — you're officially on the 2027 Math roster, <span class="highlight-name" data-bind="firstName">champ</span>!</h2>
-            <p class="q-subtitle">
-              We've saved your registration and we're rooting for you and <strong><span data-bind="schoolName">your school</span></strong> in the 2027 ATDP Math Track!
-              Remember to share your payment receipt via WhatsApp (<strong>0593967781</strong>) or email (<strong>info@atdp.africa</strong>).
-            </p>
+            <h2 class="q-title" id="doneTitle">Q.E.D. — you're officially on the 2027 Math roster!</h2>
+            <p class="q-subtitle" id="doneSubtitle"></p>
             <div class="summary-box" id="finalSummaryContainer"></div>
             <div class="action-row">
               <button type="button" class="btn-primary" onclick="copyFullSummary(this)">Copy Summary</button>
               <button type="button" class="btn-secondary" onclick="downloadSummary()">Download .txt</button>
-              <button type="button" class="btn-secondary" onclick="resetForm()">Register Another Student</button>
+              <button type="button" class="btn-secondary" onclick="resetForm()">New Registration</button>
             </div>
           </div>
         </section>
@@ -1532,7 +1956,7 @@
     const APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxdHwAY9ACB-VyGtCoDuQgTJKNjyzXl-t0VDnCaADttBh5Mwbx30ei9vOH3ojo59aEz/exec";
 
     /* =========================================
-       DATA & STATE
+       DATA & FLOWS
        ========================================= */
     const GRADES = [
       { label: "Grade 1 (Primary 1 / Year 2)", tier: "primary" },
@@ -1558,7 +1982,7 @@
       "Other"
     ];
 
-    const OLYMPIADS = [
+    const MATH_MODULES = [
       { id: "amo", name: "American Math Olympiad", price: 300, note: "International Math Competition" },
       { id: "intl_stem_math", name: "International STEM - Math", price: 300, note: "International STEM (Math Category)" },
       { id: "spirit_math", name: "Spirit of Math Contest", price: 150, publicPrice: 50, note: "150 GHS • Public Schools: 50 GHS" },
@@ -1567,8 +1991,23 @@
       { id: "mathleticus", name: "Mathleticus", price: 300, mealPrice: 350, note: "300 GHS (without meal) • 350 GHS (with meal)" }
     ];
 
+    const INDIVIDUAL_FLOW = [
+      'welcome', 'reg-mode',
+      'ind-email', 'ind-name', 'ind-dob', 'ind-gender', 'ind-grade',
+      'ind-school', 'ind-location', 'ind-guardian', 'ind-phone', 'ind-needs',
+      'ind-modules', 'ind-review', 'done'
+    ];
+
+    const BULK_FLOW = [
+      'welcome', 'reg-mode',
+      'bulk-type', 'bulk-email', 'bulk-school', 'bulk-modules',
+      'bulk-students', 'bulk-review', 'done'
+    ];
+
     const state = {
-      step: 0,
+      flowIndex: 0,
+      regMode: "",          // 'individual' | 'bulk'
+      // Individual fields
       email: "",
       studentName: "",
       dob: "",
@@ -1581,15 +2020,25 @@
       needs: [],
       otherNeed: "",
       isPublicSchool: false,
-      mathleticusWithMeal: false,
-      olympiads: []
+      indMathleticusWithMeal: false,
+      indModules: [],
+      // Bulk fields
+      bulkType: "",         // 'paid' | 'free'
+      bulkEmail: "",
+      bulkSchool: "",
+      bulkIsPublic: false,
+      bulkMathleticusWithMeal: false,
+      bulkModules: [],
+      bulkStudents: []      // [{ name, gender, grade }]
     };
 
-    const TOTAL_QUESTIONS = 11;
     let autoAdvanceTimer = null;
     let isSubmitting = false;
 
-    const cards = Array.from(document.querySelectorAll('.slide-card'));
+    const cardMap = {};
+    const allCards = Array.from(document.querySelectorAll('.slide-card'));
+    allCards.forEach(c => { cardMap[c.dataset.id] = c; });
+
     const btnPrev = document.getElementById('btnPrev');
     const btnNext = document.getElementById('btnNext');
     const mBtnPrev = document.getElementById('mBtnPrev');
@@ -1597,8 +2046,17 @@
     const progressFill = document.getElementById('progressFill');
     const progressLabel = document.getElementById('progressLabel');
 
+    function getActiveFlow() {
+      return state.regMode === 'bulk' ? BULK_FLOW : INDIVIDUAL_FLOW;
+    }
+
+    function getCurrentStepId() {
+      const flow = getActiveFlow();
+      return flow[state.flowIndex] || 'welcome';
+    }
+
     /* =========================================
-       LIVE REACTION HELPER
+       HELPERS
        ========================================= */
     function setReaction(bubbleId, message) {
       const el = document.getElementById(bubbleId);
@@ -1617,21 +2075,53 @@
       return raw ? raw.split(/\s+/)[0] : 'friend';
     }
 
-    function getModulePrice(mod) {
-      if (mod.id === 'mathleticus') {
-        return state.mathleticusWithMeal ? mod.mealPrice : mod.price;
-      }
-      if (typeof mod.publicPrice === 'number' && state.isPublicSchool) {
-        return mod.publicPrice;
-      }
+    function showError(id, customMsg) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (customMsg) el.textContent = customMsg;
+      el.classList.add('visible');
+    }
+
+    function hideError(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('visible');
+    }
+
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function getModPrice(mod, isPublic, withMeal, isFreeBulk) {
+      if (isFreeBulk) return 0;
+      if (mod.id === 'mathleticus') return withMeal ? mod.mealPrice : mod.price;
+      if (typeof mod.publicPrice === 'number' && isPublic) return mod.publicPrice;
       return mod.price;
     }
 
     /* =========================================
-       INIT STATIC OPTIONS (ZERO SCROLL JUMP)
+       INITIALIZE STATIC OPTIONS (ZERO SCROLL JUMP)
        ========================================= */
     function initOptions() {
+      document.querySelectorAll('#regModeOptions .opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => selectRegMode(btn.dataset.mode));
+      });
+
+      document.querySelectorAll('#bulkTypeOptions .opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => selectBulkType(btn.dataset.bulktype));
+      });
+
+      document.querySelectorAll('#genderOptions .opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => selectGender(btn.dataset.gender));
+      });
+
       const gradeWrap = document.getElementById('gradeOptions');
+      const mStuGrade = document.getElementById('mStuGrade');
       GRADES.forEach(item => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -1647,10 +2137,11 @@
         `;
         btn.addEventListener('click', () => selectGrade(item));
         gradeWrap.appendChild(btn);
-      });
 
-      document.querySelectorAll('#genderOptions .opt-btn').forEach(btn => {
-        btn.addEventListener('click', () => selectGender(btn.dataset.gender));
+        const opt = document.createElement('option');
+        opt.value = item.label;
+        opt.textContent = item.label;
+        mStuGrade.appendChild(opt);
       });
 
       const needsWrap = document.getElementById('needsOptions');
@@ -1671,12 +2162,13 @@
         needsWrap.appendChild(btn);
       });
 
-      const olyWrap = document.getElementById('olympiadOptions');
-      OLYMPIADS.forEach(item => {
+      // Individual Math Modules
+      const indWrap = document.getElementById('indModuleOptions');
+      MATH_MODULES.forEach(item => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'opt-btn';
-        btn.dataset.oly = item.id;
+        btn.dataset.mod = item.id;
         btn.innerHTML = `
           <div class="opt-left">
             <span class="opt-indicator">
@@ -1687,44 +2179,90 @@
               <div class="opt-sub">${item.note}</div>
             </div>
           </div>
-          <span class="price-pill" data-price-for="${item.id}">${item.price} GHS</span>
+          <span class="price-pill" data-ind-price="${item.id}">${item.price} GHS</span>
         `;
-        btn.addEventListener('click', () => toggleOlympiad(item.id));
-        olyWrap.appendChild(btn);
+        btn.addEventListener('click', () => toggleIndModule(item.id));
+        indWrap.appendChild(btn);
       });
 
-      const toggle = document.getElementById('publicSchoolToggle');
-      toggle.addEventListener('click', () => {
+      // Bulk Math Modules
+      const bulkWrap = document.getElementById('bulkModuleOptions');
+      MATH_MODULES.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.dataset.bmod = item.id;
+        btn.innerHTML = `
+          <div class="opt-left">
+            <span class="opt-indicator">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <div>
+              <div class="opt-title">${item.name}</div>
+              <div class="opt-sub">${item.note}</div>
+            </div>
+          </div>
+          <span class="price-pill" data-bulk-price="${item.id}">${item.price} GHS</span>
+        `;
+        btn.addEventListener('click', () => toggleBulkModule(item.id));
+        bulkWrap.appendChild(btn);
+      });
+
+      // Public School toggles
+      const pubToggle = document.getElementById('publicSchoolToggle');
+      pubToggle.addEventListener('click', () => {
         state.isPublicSchool = !state.isPublicSchool;
-        toggle.classList.toggle('active', state.isPublicSchool);
-        toggle.setAttribute('aria-checked', String(state.isPublicSchool));
-        refreshPricePills();
-        updateTotalDisplay();
-        updateOlympiadReaction();
+        pubToggle.classList.toggle('active', state.isPublicSchool);
+        pubToggle.setAttribute('aria-checked', String(state.isPublicSchool));
+        refreshIndPrices();
       });
 
-      cards.forEach(card => {
+      const bulkPubToggle = document.getElementById('bulkPublicToggle');
+      bulkPubToggle.addEventListener('click', () => {
+        state.bulkIsPublic = !state.bulkIsPublic;
+        bulkPubToggle.classList.toggle('active', state.bulkIsPublic);
+        bulkPubToggle.setAttribute('aria-checked', String(state.bulkIsPublic));
+        refreshBulkPrices();
+      });
+
+      // Excel file input + drag & drop
+      const fileInput = document.getElementById('excelFileInput');
+      const dropZone = document.getElementById('excelDropZone');
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleExcelFile(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+      dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleExcelFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      allCards.forEach(card => {
         card.addEventListener('click', () => {
-          if (card.classList.contains('is-next')) {
-            goNext();
-          }
+          if (card.classList.contains('is-next')) goNext();
         });
       });
     }
 
-    function refreshPricePills() {
-      OLYMPIADS.forEach(mod => {
-        const pill = document.querySelector(`[data-price-for="${mod.id}"]`);
-        if (pill) pill.textContent = `${getModulePrice(mod)} GHS`;
-      });
+    function setIndMathleticusMeal(withMeal) {
+      state.indMathleticusWithMeal = withMeal;
+      document.getElementById('indMealWithoutBtn').classList.toggle('active', !withMeal);
+      document.getElementById('indMealWithBtn').classList.toggle('active', withMeal);
+      refreshIndPrices();
     }
 
-    function setMathleticusMeal(withMeal) {
-      state.mathleticusWithMeal = withMeal;
-      document.getElementById('mealWithoutBtn').classList.toggle('active', !withMeal);
-      document.getElementById('mealWithBtn').classList.toggle('active', withMeal);
-      refreshPricePills();
-      updateTotalDisplay();
+    function setBulkMathleticusMeal(withMeal) {
+      state.bulkMathleticusWithMeal = withMeal;
+      document.getElementById('bulkMealWithoutBtn').classList.toggle('active', !withMeal);
+      document.getElementById('bulkMealWithBtn').classList.toggle('active', withMeal);
+      refreshBulkPrices();
     }
 
     /* =========================================
@@ -1808,11 +2346,63 @@
           setReaction('reactPhone', '');
         }
       });
+
+      // Bulk inputs
+      document.getElementById('inputBulkEmail').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        if (isValidEmail(val)) {
+          hideError('errBulkEmail');
+          setReaction('reactBulkEmail', `Locked in! All Math Olympiad batch logins and schedules will head to ${val}.`);
+        } else {
+          setReaction('reactBulkEmail', '');
+        }
+      });
+
+      document.getElementById('inputBulkSchool').addEventListener('input', (e) => {
+        updatePersonalization();
+        const val = e.target.value.trim();
+        if (val.length >= 3) {
+          hideError('errBulkSchool');
+          setReaction('reactBulkSchool', `Go ${val}! Excited to see your Math team climbing the 2027 ATDP leaderboard.`);
+        } else {
+          setReaction('reactBulkSchool', '');
+        }
+      });
     }
 
     /* =========================================
-       SELECTION HANDLERS (IN-PLACE, NO SCROLL JUMP)
+       SELECTION HANDLERS
        ========================================= */
+    function selectRegMode(mode) {
+      state.regMode = mode;
+      document.querySelectorAll('#regModeOptions .opt-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.mode === mode);
+      });
+      hideError('errRegMode');
+      if (mode === 'individual') {
+        setReaction('reactRegMode', `Solo problem-solver mode unlocked! Let's get your individual registration started.`);
+      } else {
+        setReaction('reactRegMode', `Bulk School mode unlocked! You can enter students manually or upload an Excel roster.`);
+      }
+      renderStage(true);
+      scheduleAutoAdvance('reg-mode', 550);
+    }
+
+    function selectBulkType(type) {
+      state.bulkType = type;
+      document.querySelectorAll('#bulkTypeOptions .opt-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.bulktype === type);
+      });
+      hideError('errBulkType');
+      if (type === 'paid') {
+        setReaction('reactBulkType', `Paid Bulk Registration selected — submissions will route straight to the Paid Bulk roster.`);
+      } else {
+        setReaction('reactBulkType', `Free Bulk Registration selected (ideal for Public Senior High Schools) — routing to the Free Bulk roster.`);
+      }
+      refreshBulkPrices();
+      scheduleAutoAdvance('bulk-type', 580);
+    }
+
     function selectGender(value) {
       state.gender = value;
       document.querySelectorAll('#genderOptions .opt-btn').forEach(btn => {
@@ -1820,7 +2410,7 @@
       });
       hideError('errGender');
       setReaction('reactGender', `Noted, ${getFirstName()}! Next up: your grade division...`);
-      scheduleAutoAdvance(4, 520);
+      scheduleAutoAdvance('ind-gender', 500);
     }
 
     function selectGrade(item) {
@@ -1829,7 +2419,6 @@
         btn.classList.toggle('selected', btn.dataset.grade === item.label);
       });
       hideError('errGrade');
-
       const first = getFirstName();
       let comment = `Awesome choice, ${first}! Moving to the next question...`;
       if (item.tier === 'primary') {
@@ -1840,15 +2429,13 @@
         comment = `Senior division energy! ${item.label.split(' (')[0]} is prime time to compete for international medals.`;
       }
       setReaction('reactGrade', comment);
-      scheduleAutoAdvance(5, 650);
+      scheduleAutoAdvance('ind-grade', 650);
     }
 
-    function scheduleAutoAdvance(expectedStep, delayMs) {
+    function scheduleAutoAdvance(expectedStepId, delayMs) {
       clearTimeout(autoAdvanceTimer);
       autoAdvanceTimer = setTimeout(() => {
-        if (state.step === expectedStep) {
-          goNext();
-        }
+        if (getCurrentStepId() === expectedStepId) goNext();
       }, delayMs);
     }
 
@@ -1867,9 +2454,7 @@
       document.querySelectorAll('#needsOptions .opt-btn').forEach(btn => {
         btn.classList.toggle('selected', state.needs.includes(btn.dataset.need));
       });
-
-      const otherWrap = document.getElementById('otherNeedWrap');
-      otherWrap.classList.toggle('visible', state.needs.includes('Other'));
+      document.getElementById('otherNeedWrap').classList.toggle('visible', state.needs.includes('Other'));
 
       if (state.needs.length === 0) {
         setReaction('reactNeeds', '');
@@ -1882,56 +2467,261 @@
       }
     }
 
-    function toggleOlympiad(id) {
-      if (state.olympiads.includes(id)) {
-        state.olympiads = state.olympiads.filter(o => o !== id);
+    function toggleIndModule(id) {
+      if (state.indModules.includes(id)) {
+        state.indModules = state.indModules.filter(m => m !== id);
       } else {
-        state.olympiads.push(id);
+        state.indModules.push(id);
       }
-
-      document.querySelectorAll('#olympiadOptions .opt-btn').forEach(btn => {
-        btn.classList.toggle('selected', state.olympiads.includes(btn.dataset.oly));
+      document.querySelectorAll('#indModuleOptions .opt-btn').forEach(btn => {
+        btn.classList.toggle('selected', state.indModules.includes(btn.dataset.mod));
       });
-
-      const mealBox = document.getElementById('mathleticusMealBox');
-      if (mealBox) {
-        mealBox.classList.toggle('visible', state.olympiads.includes('mathleticus'));
-      }
-
-      if (state.olympiads.length > 0) hideError('errOlympiad');
-      updateTotalDisplay();
-      updateOlympiadReaction();
+      document.getElementById('indMathleticusMealBox').classList.toggle('visible', state.indModules.includes('mathleticus'));
+      if (state.indModules.length > 0) hideError('errIndModules');
+      refreshIndPrices();
     }
 
-    function updateOlympiadReaction() {
-      const count = state.olympiads.length;
+    function refreshIndPrices() {
+      MATH_MODULES.forEach(m => {
+        const pill = document.querySelector(`[data-ind-price="${m.id}"]`);
+        if (pill) pill.textContent = `${getModPrice(m, state.isPublicSchool, state.indMathleticusWithMeal, false)} GHS`;
+      });
+      const total = state.indModules.reduce((sum, id) => {
+        const m = MATH_MODULES.find(x => x.id === id);
+        return m ? sum + getModPrice(m, state.isPublicSchool, state.indMathleticusWithMeal, false) : sum;
+      }, 0);
+      const count = state.indModules.length;
+      document.getElementById('indTotalDisplay').textContent = `${total} GHS`;
+      document.getElementById('indCountLabel').textContent =
+        count === 1 ? '1 module selected' : `${count} modules selected`;
+
       const first = getFirstName();
       if (count === 0) {
-        setReaction('reactOlympiad', '');
+        setReaction('reactIndModules', '');
+      } else if (count <= 2) {
+        setReaction('reactIndModules', `Clean strategy, ${first}! ${count} contest${count > 1 ? 's' : ''} selected — sharpen those pencils.`);
+      } else if (count <= 5) {
+        setReaction('reactIndModules', `High-probability medalist! Entering ${count} Olympiads gives you multiple shots at the podium.`);
+      } else {
+        setReaction('reactIndModules', `6 out of 6 — a 100% sweep, ${first}! Pure grandmaster energy for 2027.`);
+      }
+    }
+
+    function toggleBulkModule(id) {
+      if (state.bulkModules.includes(id)) {
+        state.bulkModules = state.bulkModules.filter(m => m !== id);
+      } else {
+        state.bulkModules.push(id);
+      }
+      document.querySelectorAll('#bulkModuleOptions .opt-btn').forEach(btn => {
+        btn.classList.toggle('selected', state.bulkModules.includes(btn.dataset.bmod));
+      });
+      if (state.bulkModules.length > 0) hideError('errBulkModules');
+      refreshBulkPrices();
+    }
+
+    function refreshBulkPrices() {
+      const isFree = state.bulkType === 'free';
+      const pubBanner = document.getElementById('bulkPublicBanner');
+      if (pubBanner) pubBanner.style.display = isFree ? 'none' : 'flex';
+
+      const mealBox = document.getElementById('bulkMathleticusMealBox');
+      if (mealBox) {
+        mealBox.classList.toggle('visible', !isFree && state.bulkModules.includes('mathleticus'));
+      }
+
+      MATH_MODULES.forEach(m => {
+        const pill = document.querySelector(`[data-bulk-price="${m.id}"]`);
+        if (pill) {
+          if (isFree) {
+            pill.textContent = 'FREE';
+            pill.classList.add('free');
+          } else {
+            pill.textContent = `${getModPrice(m, state.bulkIsPublic, state.bulkMathleticusWithMeal, false)} GHS`;
+            pill.classList.remove('free');
+          }
+        }
+      });
+
+      const count = state.bulkModules.length;
+      if (count === 0) {
+        setReaction('reactBulkModules', '');
+      } else if (isFree) {
+        setReaction('reactBulkModules', `${count} Math module${count > 1 ? 's' : ''} locked in under Free Bulk Registration — next, let's add your students!`);
+      } else {
+        const perStudent = state.bulkModules.reduce((sum, id) => {
+          const m = MATH_MODULES.find(x => x.id === id);
+          return m ? sum + getModPrice(m, state.bulkIsPublic, state.bulkMathleticusWithMeal, false) : sum;
+        }, 0);
+        setReaction('reactBulkModules', `Calculated! ${perStudent} GHS per student for the selected module${count > 1 ? 's' : ''}. Next up: add your student list.`);
+      }
+    }
+
+    /* =========================================
+       BULK STUDENTS: MANUAL & EXCEL UPLOAD
+       ========================================= */
+    function switchBulkInputTab(tab) {
+      document.getElementById('tabManual').classList.toggle('active', tab === 'manual');
+      document.getElementById('tabExcel').classList.toggle('active', tab === 'excel');
+      document.getElementById('panelManual').classList.toggle('active', tab === 'manual');
+      document.getElementById('panelExcel').classList.toggle('active', tab === 'excel');
+      hideError('errManualStu');
+      hideError('errExcelUpload');
+    }
+
+    function addManualStudent() {
+      const nameEl = document.getElementById('mStuName');
+      const genderEl = document.getElementById('mStuGender');
+      const gradeEl = document.getElementById('mStuGrade');
+
+      const name = nameEl.value.trim();
+      const gender = genderEl.value;
+      const grade = gradeEl.value;
+
+      if (!name || !gender || !grade) {
+        showError('errManualStu');
         return;
       }
-      if (count <= 2) {
-        setReaction('reactOlympiad', `Clean strategy, ${first}! ${count} contest${count > 1 ? 's' : ''} selected — sharpen those pencils.`);
-      } else if (count <= 5) {
-        setReaction('reactOlympiad', `High-probability medalist! Entering ${count} Olympiads gives you multiple shots at the podium.`);
-      } else {
-        setReaction('reactOlympiad', `6 out of 6 — a 100% sweep, ${first}! Pure grandmaster energy for 2027.`);
+      hideError('errManualStu');
+      hideError('errBulkStudents');
+
+      state.bulkStudents.push({ name, gender, grade });
+      nameEl.value = '';
+      renderBulkRoster();
+      nameEl.focus({ preventScroll: true });
+    }
+
+    function removeBulkStudent(index) {
+      state.bulkStudents.splice(index, 1);
+      renderBulkRoster();
+    }
+
+    function clearBulkStudents() {
+      state.bulkStudents = [];
+      renderBulkRoster();
+    }
+
+    function renderBulkRoster() {
+      const list = document.getElementById('bulkRosterList');
+      const title = document.getElementById('rosterCountTitle');
+      const clearBtn = document.getElementById('clearRosterBtn');
+      const count = state.bulkStudents.length;
+
+      title.textContent = `Students Added: ${count}`;
+      clearBtn.style.display = count > 0 ? 'inline-block' : 'none';
+
+      if (count === 0) {
+        list.innerHTML = `<div class="roster-empty">No students added yet. Add students manually or upload an Excel file above.</div>`;
+        setReaction('reactBulkStudents', '');
+        return;
       }
+
+      list.innerHTML = state.bulkStudents.map((s, idx) => `
+        <div class="roster-item">
+          <div>
+            <strong>${idx + 1}. ${escapeHtml(s.name)}</strong>
+            <div class="roster-meta">${escapeHtml(s.gender)} • ${escapeHtml(s.grade)}</div>
+          </div>
+          <button type="button" class="remove-stu-btn" onclick="removeBulkStudent(${idx})">Remove</button>
+        </div>
+      `).join('');
+
+      setReaction('reactBulkStudents', `${count} student${count > 1 ? 's' : ''} ready in your Math batch! Add more or click Review Batch when done.`);
     }
 
-    function calculateTotal() {
-      return state.olympiads.reduce((sum, id) => {
-        const mod = OLYMPIADS.find(o => o.id === id);
-        return mod ? sum + getModulePrice(mod) : sum;
-      }, 0);
+    function normalizeGender(val) {
+      const v = String(val || '').trim().toLowerCase();
+      if (v === 'm' || v === 'male' || v === 'boy') return 'Male';
+      if (v === 'f' || v === 'female' || v === 'girl') return 'Female';
+      return String(val || '').trim();
     }
 
-    function updateTotalDisplay() {
-      const total = calculateTotal();
-      const count = state.olympiads.length;
-      document.getElementById('liveTotalDisplay').textContent = `${total} GHS`;
-      document.getElementById('selectedCountLabel').textContent =
-        count === 1 ? '1 module selected' : `${count} modules selected`;
+    function handleExcelFile(file) {
+      hideError('errExcelUpload');
+      hideError('errBulkStudents');
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          let rows = [];
+          if (typeof XLSX !== 'undefined') {
+            const data = new Uint8Array(evt.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+          } else {
+            const text = new TextDecoder().decode(evt.target.result);
+            const lines = text.split(/\r?\n/).filter(l => l.trim());
+            const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+            for (let i = 1; i < lines.length; i++) {
+              const vals = lines[i].split(',').map(v => v.trim().replace(/^"|"$/g, ''));
+              const obj = {};
+              headers.forEach((h, idx) => obj[h] = vals[idx] || '');
+              rows.push(obj);
+            }
+          }
+
+          if (!rows.length) {
+            showError('errExcelUpload', 'The uploaded file appears to be empty. Try using the downloadable template.');
+            return;
+          }
+
+          let added = 0;
+          rows.forEach(row => {
+            const keys = Object.keys(row);
+            const findVal = (patterns) => {
+              const k = keys.find(key => patterns.some(p => key.toLowerCase().includes(p)));
+              return k ? String(row[k]).trim() : '';
+            };
+
+            const name = findVal(['name of student', 'student name', 'full name', 'name']) || String(row[keys[0]] || '').trim();
+            const gender = normalizeGender(findVal(['gender', 'sex']) || String(row[keys[1]] || '').trim());
+            const grade = findVal(['grade', 'class', 'year', 'form', 'level']) || String(row[keys[2]] || '').trim();
+
+            if (name) {
+              state.bulkStudents.push({
+                name,
+                gender: gender || 'Not specified',
+                grade: grade || 'Not specified'
+              });
+              added++;
+            }
+          });
+
+          if (added === 0) {
+            showError('errExcelUpload', 'Could not find student names. Make sure your file has "Student Name", "Gender", and "Grade" columns.');
+            return;
+          }
+
+          renderBulkRoster();
+          setReaction('reactBulkStudents', `Loaded ${added} student${added > 1 ? 's' : ''} from "${file.name}"! Total in batch: ${state.bulkStudents.length}.`);
+        } catch (err) {
+          showError('errExcelUpload', 'Could not read that file. Please upload a valid .xlsx, .xls, or .csv file.');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function downloadExcelTemplate() {
+      const sampleRows = [
+        { "Student Name": "Ama Serwaa Boateng", "Gender": "Female", "Grade": "Grade 10 (SHS 1 / Year 11)" },
+        { "Student Name": "Kwame Mensah", "Gender": "Male", "Grade": "Grade 11 (SHS 2 / Year 12)" }
+      ];
+      if (typeof XLSX !== 'undefined') {
+        const ws = XLSX.utils.json_to_sheet(sampleRows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Students");
+        XLSX.writeFile(wb, "ATDP_Math_Bulk_Students_Template.xlsx");
+      } else {
+        const csv = "Student Name,Gender,Grade\nAma Serwaa Boateng,Female,Grade 10 (SHS 1 / Year 11)\nKwame Mensah,Male,Grade 11 (SHS 2 / Year 12)\n";
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = "ATDP_Math_Bulk_Students_Template.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      }
     }
 
     /* =========================================
@@ -1940,101 +2730,94 @@
     function updatePersonalization() {
       const firstName = getFirstName();
       const school = document.getElementById('inputSchool').value.trim() || 'your school';
+      const bulkSchool = document.getElementById('inputBulkSchool').value.trim() || 'your school';
 
-      document.querySelectorAll('[data-bind="firstName"]').forEach(el => {
-        el.textContent = firstName;
-      });
-      document.querySelectorAll('[data-bind="schoolName"]').forEach(el => {
-        el.textContent = school;
-      });
+      document.querySelectorAll('[data-bind="firstName"]').forEach(el => { el.textContent = firstName; });
+      document.querySelectorAll('[data-bind="schoolName"]').forEach(el => { el.textContent = school; });
+      document.querySelectorAll('[data-bind="bulkSchoolName"]').forEach(el => { el.textContent = bulkSchool; });
     }
 
-    function showError(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.add('visible');
-    }
+    function validateStep(stepId) {
+      switch (stepId) {
+        case 'reg-mode':
+          if (!state.regMode) { showError('errRegMode'); return false; }
+          hideError('errRegMode');
+          return true;
 
-    function hideError(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.remove('visible');
-    }
-
-    function isValidEmail(email) {
-      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    }
-
-    function validateStep(step) {
-      switch (step) {
-        case 1: {
+        // --- Individual ---
+        case 'ind-email': {
           const val = document.getElementById('inputEmail').value.trim();
           if (!isValidEmail(val)) { showError('errEmail'); return false; }
-          hideError('errEmail');
-          state.email = val;
-          return true;
+          hideError('errEmail'); state.email = val; return true;
         }
-        case 2: {
+        case 'ind-name': {
           const val = document.getElementById('inputName').value.trim();
           if (!val) { showError('errName'); return false; }
-          hideError('errName');
-          state.studentName = val;
-          updatePersonalization();
-          return true;
+          hideError('errName'); state.studentName = val; updatePersonalization(); return true;
         }
-        case 3: {
+        case 'ind-dob': {
           const val = document.getElementById('inputDob').value;
           if (!val) { showError('errDob'); return false; }
-          hideError('errDob');
-          state.dob = val;
-          return true;
+          hideError('errDob'); state.dob = val; return true;
         }
-        case 4: {
+        case 'ind-gender':
           if (!state.gender) { showError('errGender'); return false; }
-          hideError('errGender');
-          return true;
-        }
-        case 5: {
+          hideError('errGender'); return true;
+        case 'ind-grade':
           if (!state.grade) { showError('errGrade'); return false; }
-          hideError('errGrade');
-          return true;
-        }
-        case 6: {
+          hideError('errGrade'); return true;
+        case 'ind-school': {
           const val = document.getElementById('inputSchool').value.trim();
           if (!val) { showError('errSchool'); return false; }
-          hideError('errSchool');
-          state.school = val;
-          updatePersonalization();
-          return true;
+          hideError('errSchool'); state.school = val; updatePersonalization(); return true;
         }
-        case 7: {
+        case 'ind-location': {
           const val = document.getElementById('inputLocation').value.trim();
           if (!val) { showError('errLocation'); return false; }
-          hideError('errLocation');
-          state.location = val;
-          return true;
+          hideError('errLocation'); state.location = val; return true;
         }
-        case 8: {
+        case 'ind-guardian': {
           const val = document.getElementById('inputGuardianEmail').value.trim();
           if (val && !isValidEmail(val)) { showError('errGuardianEmail'); return false; }
-          hideError('errGuardianEmail');
-          state.guardianEmail = val;
-          return true;
+          hideError('errGuardianEmail'); state.guardianEmail = val; return true;
         }
-        case 9: {
+        case 'ind-phone':
           state.phone = document.getElementById('inputPhone').value.trim();
           return true;
-        }
-        case 10: {
+        case 'ind-needs':
           if (state.needs.length === 0) { showError('errNeeds'); return false; }
           hideError('errNeeds');
           state.otherNeed = document.getElementById('inputOtherNeed').value.trim();
           return true;
-        }
-        case 11: {
-          if (state.olympiads.length === 0) { showError('errOlympiad'); return false; }
-          hideError('errOlympiad');
-          renderSummary('summaryContainer');
+        case 'ind-modules':
+          if (state.indModules.length === 0) { showError('errIndModules'); return false; }
+          hideError('errIndModules');
+          renderIndSummary('indSummaryContainer');
           return true;
+
+        // --- Bulk ---
+        case 'bulk-type':
+          if (!state.bulkType) { showError('errBulkType'); return false; }
+          hideError('errBulkType'); return true;
+        case 'bulk-email': {
+          const val = document.getElementById('inputBulkEmail').value.trim();
+          if (!isValidEmail(val)) { showError('errBulkEmail'); return false; }
+          hideError('errBulkEmail'); state.bulkEmail = val; return true;
         }
+        case 'bulk-school': {
+          const val = document.getElementById('inputBulkSchool').value.trim();
+          if (!val) { showError('errBulkSchool'); return false; }
+          hideError('errBulkSchool'); state.bulkSchool = val; updatePersonalization(); return true;
+        }
+        case 'bulk-modules':
+          if (state.bulkModules.length === 0) { showError('errBulkModules'); return false; }
+          hideError('errBulkModules'); return true;
+        case 'bulk-students':
+          if (state.bulkStudents.length === 0) { showError('errBulkStudents'); return false; }
+          hideError('errBulkStudents');
+          renderBulkSummary('bulkSummaryContainer');
+          return true;
+
         default:
           return true;
       }
@@ -2043,39 +2826,50 @@
     /* =========================================
        STAGE RENDERING & NAVIGATION
        ========================================= */
-    function renderStage() {
-      cards.forEach((card, idx) => {
+    function renderStage(skipScrollReset) {
+      const flow = getActiveFlow();
+      const activeId = flow[state.flowIndex];
+      const nextId = (activeId !== 'ind-review' && activeId !== 'bulk-review' && activeId !== 'done')
+        ? flow[state.flowIndex + 1]
+        : null;
+
+      allCards.forEach(card => {
+        const id = card.dataset.id;
         card.classList.remove('is-active', 'is-prev', 'is-next');
-        if (idx === state.step) {
+        const idxInFlow = flow.indexOf(id);
+        if (id === activeId) {
           card.classList.add('is-active');
-        } else if (idx < state.step) {
+        } else if (idxInFlow !== -1 && idxInFlow < state.flowIndex) {
           card.classList.add('is-prev');
-        } else if (idx === state.step + 1 && state.step < 12) {
+        } else if (id === nextId) {
           card.classList.add('is-next');
         }
       });
 
-      resetHorizontalScroll();
-      const activeBody = cards[state.step]?.querySelector('.card-body');
-      if (activeBody) activeBody.scrollTop = 0;
+      if (!skipScrollReset) {
+        resetHorizontalScroll();
+        const activeBody = cardMap[activeId]?.querySelector('.card-body');
+        if (activeBody) activeBody.scrollTop = 0;
+      }
 
+      const totalSteps = flow.length - 1;
       let pct = 0;
       let label = 'Welcome';
-      if (state.step >= 1 && state.step <= TOTAL_QUESTIONS) {
-        pct = Math.round((state.step / (TOTAL_QUESTIONS + 1)) * 100);
-        label = `${state.step} / ${TOTAL_QUESTIONS}`;
-      } else if (state.step === 12) {
-        pct = 95;
-        label = 'Review';
-      } else if (state.step === 13) {
-        pct = 100;
-        label = 'Done ✓';
+      if (activeId === 'welcome') {
+        pct = 0; label = 'Welcome';
+      } else if (activeId === 'done') {
+        pct = 100; label = 'Done ✓';
+      } else if (activeId === 'ind-review' || activeId === 'bulk-review') {
+        pct = 95; label = 'Review';
+      } else {
+        pct = Math.round((state.flowIndex / totalSteps) * 100);
+        label = `${state.flowIndex} / ${totalSteps - 1}`;
       }
       progressFill.style.width = `${pct}%`;
       progressLabel.textContent = label;
 
-      const atStart = state.step === 0 || state.step === 13;
-      const atEnd = state.step >= 12;
+      const atStart = state.flowIndex === 0 || activeId === 'done';
+      const atEnd = activeId === 'ind-review' || activeId === 'bulk-review' || activeId === 'done';
 
       btnPrev.disabled = atStart;
       btnNext.disabled = atEnd;
@@ -2083,19 +2877,25 @@
 
       const mobileNavBar = document.querySelector('.mobile-nav-bar');
       if (mobileNavBar) {
-        mobileNavBar.classList.toggle('is-hidden', state.step === 13);
+        mobileNavBar.classList.toggle('is-hidden', activeId === 'done');
       }
 
-      if (state.step === 0) {
+      if (activeId === 'welcome') {
         mBtnNext.textContent = "Let's Solve This →";
         mBtnNext.disabled = false;
-      } else if (state.step === 11) {
+      } else if (activeId === 'ind-modules') {
         mBtnNext.textContent = 'Review & Pay →';
         mBtnNext.disabled = false;
-      } else if (state.step === 12) {
+      } else if (activeId === 'bulk-students') {
+        mBtnNext.textContent = 'Review Batch →';
+        mBtnNext.disabled = false;
+      } else if (activeId === 'ind-review') {
         mBtnNext.textContent = 'Complete Registration ✓';
         mBtnNext.disabled = false;
-      } else if (state.step === 13) {
+      } else if (activeId === 'bulk-review') {
+        mBtnNext.textContent = 'Submit Bulk Registration ✓';
+        mBtnNext.disabled = false;
+      } else if (activeId === 'done') {
         mBtnNext.textContent = 'Completed ✓';
         mBtnNext.disabled = true;
       } else {
@@ -2103,64 +2903,67 @@
         mBtnNext.disabled = false;
       }
 
-      if (window.innerWidth > 768) {
-        const input = cards[state.step]?.querySelector('input[type="text"], input[type="email"], input[type="tel"]');
+      if (!skipScrollReset && window.innerWidth > 768) {
+        const input = cardMap[activeId]?.querySelector('input[type="text"], input[type="email"], input[type="tel"]');
         if (input) setTimeout(() => input.focus({ preventScroll: true }), 350);
       }
     }
 
     function goNext() {
       clearTimeout(autoAdvanceTimer);
-      if (state.step === 12) {
+      const activeId = getCurrentStepId();
+      if (activeId === 'ind-review' || activeId === 'bulk-review') {
         submitForm();
         return;
       }
-      if (state.step >= 13) return;
-      if (!validateStep(state.step)) return;
-      state.step += 1;
+      if (activeId === 'done') return;
+      if (!validateStep(activeId)) return;
+      state.flowIndex += 1;
       renderStage();
     }
 
     function goBack() {
       clearTimeout(autoAdvanceTimer);
-      if (state.step <= 0 || state.step === 13 || isSubmitting) return;
-      state.step -= 1;
+      const activeId = getCurrentStepId();
+      if (state.flowIndex <= 0 || activeId === 'done' || isSubmitting) return;
+      state.flowIndex -= 1;
       renderStage();
     }
 
     /* =========================================
-       SUMMARY, LIVE SUBMISSION & EXPORT
+       SUMMARIES & LIVE SUBMISSION
        ========================================= */
     function getNeedsText() {
       return state.needs.map(n => (n === 'Other' && state.otherNeed ? `Other (${state.otherNeed})` : n)).join(', ');
     }
 
-    function getSelectedModulesList() {
-      return state.olympiads.map(id => {
-        const m = OLYMPIADS.find(o => o.id === id);
-        const cost = getModulePrice(m);
+    function renderIndSummary(containerId) {
+      const total = state.indModules.reduce((sum, id) => {
+        const m = MATH_MODULES.find(x => x.id === id);
+        return m ? sum + getModPrice(m, state.isPublicSchool, state.indMathleticusWithMeal, false) : sum;
+      }, 0);
+      const modList = state.indModules.map(id => {
+        const m = MATH_MODULES.find(x => x.id === id);
+        const cost = getModPrice(m, state.isPublicSchool, state.indMathleticusWithMeal, false);
         if (m.id === 'mathleticus') {
-          const mealTag = state.mathleticusWithMeal ? 'with meal' : 'without meal';
+          const mealTag = state.indMathleticusWithMeal ? 'with meal' : 'without meal';
           return `${m.name} (${mealTag} — ${cost} GHS)`;
         }
         return `${m.name} (${cost} GHS)`;
-      });
-    }
+      }).join('<br>');
 
-    function renderSummary(containerId) {
-      const total = calculateTotal();
-      const modules = getSelectedModulesList().join('<br>');
       const rows = [
-        ['Student Name', state.studentName],
-        ['Email', state.email],
-        ['Date of Birth', state.dob],
-        ['Gender', state.gender],
-        ['Grade', state.grade],
-        ['School', `${state.school} (${state.location})`],
-        ['Guardian Email', state.guardianEmail || 'Not provided'],
-        ['Phone Number', state.phone || 'Not provided'],
-        ['Special Needs', getNeedsText()],
-        ['Selected Modules', modules],
+        ['Registration Type', 'Individual'],
+        ['Student Name', escapeHtml(state.studentName)],
+        ['Email', escapeHtml(state.email)],
+        ['Date of Birth', escapeHtml(state.dob)],
+        ['Gender', escapeHtml(state.gender)],
+        ['Grade', escapeHtml(state.grade)],
+        ['School', `${escapeHtml(state.school)} (${escapeHtml(state.location)})`],
+        ['Guardian Email', escapeHtml(state.guardianEmail || 'Not provided')],
+        ['Phone Number', escapeHtml(state.phone || 'Not provided')],
+        ['Special Needs', escapeHtml(getNeedsText())],
+        ['Selected Modules', modList],
         ['Total Due', `<span style="color:var(--atdp-green-dark); font-size:1rem;">${total} GHS</span>`]
       ];
 
@@ -2172,42 +2975,104 @@
       `).join('');
     }
 
+    function renderBulkSummary(containerId) {
+      const isFree = state.bulkType === 'free';
+      const modNames = state.bulkModules.map(id => MATH_MODULES.find(x => x.id === id)?.name).filter(Boolean).join(', ');
+      const perStudent = state.bulkModules.reduce((sum, id) => {
+        const m = MATH_MODULES.find(x => x.id === id);
+        return m ? sum + getModPrice(m, state.bulkIsPublic, state.bulkMathleticusWithMeal, isFree) : sum;
+      }, 0);
+      const total = perStudent * state.bulkStudents.length;
+
+      const payCard = document.getElementById('bulkPaymentCard');
+      if (payCard) payCard.style.display = isFree ? 'none' : 'flex';
+
+      const reviewBadge = document.getElementById('bulkReviewBadge');
+      const reviewSub = document.getElementById('bulkReviewSubtitle');
+      if (reviewBadge) reviewBadge.textContent = isFree ? 'Final Step • Free Bulk Review' : 'Final Step • Paid Bulk Review';
+      if (reviewSub) {
+        reviewSub.textContent = isFree
+          ? 'Verify your Free Bulk student list below and click Submit to register everyone at once.'
+          : 'Verify your batch below, complete payment via any ATDP channel, and click Submit to register all students.';
+      }
+
+      const previewNames = state.bulkStudents.slice(0, 6).map((s, i) => `${i + 1}. ${escapeHtml(s.name)} (${escapeHtml(s.grade)})`).join('<br>');
+      const extraCount = state.bulkStudents.length > 6 ? `<br><em>+ ${state.bulkStudents.length - 6} more students</em>` : '';
+
+      const rows = [
+        ['Bulk Category', isFree ? 'Free Bulk Registration (Public SHS / Free Cohort)' : 'Paid Bulk Registration'],
+        ['Coordinator Email', escapeHtml(state.bulkEmail)],
+        ['School', escapeHtml(state.bulkSchool)],
+        ['Selected Module(s)', escapeHtml(modNames)],
+        ['Total Students', `${state.bulkStudents.length} student${state.bulkStudents.length > 1 ? 's' : ''}`],
+        ['Students Preview', previewNames + extraCount]
+      ];
+
+      if (!isFree) {
+        rows.push(['Estimated Fee', `<span style="color:var(--atdp-green-dark); font-size:1rem;">${total} GHS (${perStudent} GHS × ${state.bulkStudents.length})</span>`]);
+      } else {
+        rows.push(['Registration Fee', `<span style="color:var(--atdp-green-dark); font-size:1rem;">FREE</span>`]);
+      }
+
+      document.getElementById(containerId).innerHTML = rows.map(([k, v]) => `
+        <div class="summary-row">
+          <span class="s-label">${k}</span>
+          <span class="s-val">${v}</span>
+        </div>
+      `).join('');
+    }
+
     async function submitForm() {
       if (isSubmitting) return;
-
-      const errEl = document.getElementById('errSubmit');
-      const submitBtn = document.getElementById('btnSubmitDesktop');
-
       isSubmitting = true;
-      if (errEl) errEl.classList.remove('visible');
-      const origDesktopText = submitBtn ? submitBtn.textContent : 'Complete Registration ✓';
-      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Saving Registration...'; }
+
+      const isBulk = state.regMode === 'bulk';
+      const errId = isBulk ? 'errBulkSubmit' : 'errIndSubmit';
+      const btnEl = document.getElementById(isBulk ? 'btnSubmitBulk' : 'btnSubmitInd');
+      hideError(errId);
+
+      const origText = btnEl ? btnEl.textContent : 'Submit';
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = isBulk ? `Saving ${state.bulkStudents.length} Students...` : 'Saving Registration...'; }
       if (mBtnNext) { mBtnNext.disabled = true; mBtnNext.textContent = 'Saving...'; }
 
-      // Send exact module names matching Google Form checkboxes so Sheet aliases & emails work seamlessly
-      const selectedModuleNames = state.olympiads
-        .map(id => {
-          const m = OLYMPIADS.find(o => o.id === id);
-          return m ? m.name : '';
-        })
-        .filter(Boolean)
-        .join(', ');
+      let payload;
+      if (!isBulk) {
+        const selectedModuleNames = state.indModules
+          .map(id => MATH_MODULES.find(m => m.id === id)?.name)
+          .filter(Boolean)
+          .join(', ');
 
-      const payload = {
-        formSource: 'ATDP_MATH_2027_WEB',
-        submittedAt: new Date().toISOString(),
-        email: state.email || document.getElementById('inputEmail').value.trim(),
-        studentName: state.studentName || document.getElementById('inputName').value.trim(),
-        dob: state.dob || document.getElementById('inputDob').value,
-        gender: state.gender,
-        grade: state.grade,
-        school: state.school || document.getElementById('inputSchool').value.trim(),
-        location: state.location || document.getElementById('inputLocation').value.trim(),
-        guardianEmail: state.guardianEmail || document.getElementById('inputGuardianEmail').value.trim(),
-        phone: state.phone || document.getElementById('inputPhone').value.trim(),
-        needs: getNeedsText(),
-        olympiads: selectedModuleNames
-      };
+        payload = {
+          formSource: 'ATDP_MATH_2027_WEB',
+          submittedAt: new Date().toISOString(),
+          email: state.email || document.getElementById('inputEmail').value.trim(),
+          studentName: state.studentName || document.getElementById('inputName').value.trim(),
+          dob: state.dob || document.getElementById('inputDob').value,
+          gender: state.gender,
+          grade: state.grade,
+          school: state.school || document.getElementById('inputSchool').value.trim(),
+          location: state.location || document.getElementById('inputLocation').value.trim(),
+          guardianEmail: state.guardianEmail || document.getElementById('inputGuardianEmail').value.trim(),
+          phone: state.phone || document.getElementById('inputPhone').value.trim(),
+          needs: getNeedsText(),
+          olympiads: selectedModuleNames
+        };
+      } else {
+        const selectedModuleNames = state.bulkModules
+          .map(id => MATH_MODULES.find(m => m.id === id)?.name)
+          .filter(Boolean)
+          .join(', ');
+
+        payload = {
+          formSource: state.bulkType === 'free' ? 'ATDP_FREE_BULK_WEB' : 'ATDP_PAID_BULK_WEB',
+          track: 'Math Track 2027',
+          submittedAt: new Date().toISOString(),
+          coordinatorEmail: state.bulkEmail || document.getElementById('inputBulkEmail').value.trim(),
+          school: state.bulkSchool || document.getElementById('inputBulkSchool').value.trim(),
+          olympiads: selectedModuleNames,
+          students: state.bulkStudents
+        };
+      }
 
       try {
         const res = await fetch(APPS_SCRIPT_WEB_APP_URL, {
@@ -2221,26 +3086,69 @@
           throw new Error(result.message || 'Could not save registration.');
         }
 
-        renderSummary('finalSummaryContainer');
-        state.step = 13;
+        const doneTitle = document.getElementById('doneTitle');
+        const doneSubtitle = document.getElementById('doneSubtitle');
+
+        if (!isBulk) {
+          doneTitle.innerHTML = `Q.E.D. — you're officially on the 2027 Math roster, <span class="highlight-name">${escapeHtml(getFirstName())}</span>!`;
+          doneSubtitle.innerHTML = `We've saved your registration and we're rooting for you and <strong>${escapeHtml(state.school)}</strong> in the 2027 ATDP Math Track! Remember to share your payment receipt via WhatsApp (<strong>0593967781</strong>) or email (<strong>info@atdp.africa</strong>).`;
+          renderIndSummary('finalSummaryContainer');
+        } else {
+          const isFree = state.bulkType === 'free';
+          doneTitle.innerHTML = `${state.bulkStudents.length} Math students from <span class="highlight-name">${escapeHtml(state.bulkSchool)}</span> are registered!`;
+          doneSubtitle.innerHTML = isFree
+            ? `Your <strong>Free Bulk Registration</strong> has been saved directly to the ATDP Free Bulk sheet. Our team will follow up with exam details at <strong>${escapeHtml(state.bulkEmail)}</strong>.`
+            : `Your <strong>Paid Bulk Registration</strong> has been saved directly to the ATDP Paid Bulk sheet. Please share your school's payment proof via WhatsApp (<strong>0593967781</strong>) or email (<strong>info@atdp.africa</strong>).`;
+          renderBulkSummary('finalSummaryContainer');
+        }
+
+        const flow = getActiveFlow();
+        state.flowIndex = flow.indexOf('done');
         renderStage();
       } catch (err) {
-        if (errEl) {
-          errEl.textContent = "We couldn't submit right now (" + err.message + "). Please check your internet connection and try again.";
-          errEl.classList.add('visible');
-        }
+        showError(errId, "We couldn't submit right now (" + err.message + "). Please check your internet connection and try again.");
       } finally {
         isSubmitting = false;
-        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origDesktopText; }
-        if (mBtnNext && state.step === 12) {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = origText; }
+        const cur = getCurrentStepId();
+        if (mBtnNext && (cur === 'ind-review' || cur === 'bulk-review')) {
           mBtnNext.disabled = false;
-          mBtnNext.textContent = 'Complete Registration ✓';
+          mBtnNext.textContent = cur === 'bulk-review' ? 'Submit Bulk Registration ✓' : 'Complete Registration ✓';
         }
       }
     }
 
     function buildPlainTextSummary() {
-      const total = calculateTotal();
+      if (state.regMode === 'bulk') {
+        const isFree = state.bulkType === 'free';
+        const modNames = state.bulkModules.map(id => MATH_MODULES.find(x => x.id === id)?.name).join(', ');
+        const rosterLines = state.bulkStudents.map((s, i) => `  ${i + 1}. ${s.name} | ${s.gender} | ${s.grade}`).join('\n');
+        return [
+          `ATDP MATH TRACK - 2027 (${isFree ? 'FREE BULK' : 'PAID BULK'} REGISTRATION)`,
+          "======================================================",
+          `Coordinator Email: ${state.bulkEmail}`,
+          `School: ${state.bulkSchool}`,
+          `Module(s): ${modNames}`,
+          `Total Students: ${state.bulkStudents.length}`,
+          "Students:",
+          rosterLines,
+          "",
+          isFree ? "Category: Free Bulk Registration" : "Payment Proof: WhatsApp 0593967781 or info@atdp.africa"
+        ].join('\n');
+      }
+
+      const total = state.indModules.reduce((sum, id) => {
+        const m = MATH_MODULES.find(x => x.id === id);
+        return m ? sum + getModPrice(m, state.isPublicSchool, state.indMathleticusWithMeal, false) : sum;
+      }, 0);
+      const mods = state.indModules.map(id => {
+        const m = MATH_MODULES.find(x => x.id === id);
+        const cost = getModPrice(m, state.isPublicSchool, state.indMathleticusWithMeal, false);
+        if (m.id === 'mathleticus') {
+          return `${m.name} (${state.indMathleticusWithMeal ? 'with meal' : 'without meal'} — ${cost} GHS)`;
+        }
+        return `${m.name} (${cost} GHS)`;
+      });
       return [
         "ATDP MATH TRACK - 2027 REGISTRATION SUMMARY",
         "============================================",
@@ -2249,13 +3157,11 @@
         `Date of Birth: ${state.dob}`,
         `Gender: ${state.gender}`,
         `Grade: ${state.grade}`,
-        `School: ${state.school}`,
-        `School Location: ${state.location}`,
+        `School: ${state.school} (${state.location})`,
         `Guardian Email: ${state.guardianEmail || 'N/A'}`,
         `Phone Number: ${state.phone || 'N/A'}`,
         `Special Needs: ${getNeedsText()}`,
-        `Public School Rate: ${state.isPublicSchool ? 'Yes' : 'No'}`,
-        `Selected Modules:\n  - ${getSelectedModulesList().join('\n  - ')}`,
+        `Selected Modules:\n  - ${mods.join('\n  - ')}`,
         `Total Amount: ${total} GHS`,
         "",
         "Payment Proof: WhatsApp 0593967781 or info@atdp.africa"
@@ -2270,44 +3176,52 @@
       });
     }
 
-    function copyFullSummary(btn) {
-      copyText(buildPlainTextSummary(), btn);
-    }
+    function copyFullSummary(btn) { copyText(buildPlainTextSummary(), btn); }
 
     function downloadSummary() {
       const blob = new Blob([buildPlainTextSummary()], { type: 'text/plain' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `ATDP_MATH_2027_${(state.studentName || 'Registration').replace(/\s+/g, '_')}.txt`;
+      const base = state.regMode === 'bulk' ? (state.bulkSchool || 'Bulk_Registration') : (state.studentName || 'Registration');
+      a.download = `ATDP_MATH_2027_${base.replace(/\s+/g, '_')}.txt`;
       a.click();
       URL.revokeObjectURL(url);
     }
 
     function resetForm() {
       Object.assign(state, {
-        step: 0, email: "", studentName: "", dob: "", gender: "", grade: "",
+        flowIndex: 0, regMode: "",
+        email: "", studentName: "", dob: "", gender: "", grade: "",
         school: "", location: "", guardianEmail: "", phone: "",
-        needs: [], otherNeed: "", isPublicSchool: false, mathleticusWithMeal: false, olympiads: []
+        needs: [], otherNeed: "", isPublicSchool: false, indMathleticusWithMeal: false, indModules: [],
+        bulkType: "", bulkEmail: "", bulkSchool: "", bulkIsPublic: false, bulkMathleticusWithMeal: false,
+        bulkModules: [], bulkStudents: []
       });
-      document.querySelectorAll('input').forEach(i => i.value = '');
+      document.querySelectorAll('input').forEach(i => { if (i.type !== 'file') i.value = ''; });
+      document.querySelectorAll('select').forEach(s => s.selectedIndex = 0);
       document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
       document.querySelectorAll('.reaction-bubble').forEach(r => r.classList.remove('show'));
       document.querySelectorAll('.error-msg').forEach(e => e.classList.remove('visible'));
       document.getElementById('otherNeedWrap').classList.remove('visible');
-      document.getElementById('mathleticusMealBox').classList.remove('visible');
-      setMathleticusMeal(false);
-      const toggle = document.getElementById('publicSchoolToggle');
-      toggle.classList.remove('active');
-      toggle.setAttribute('aria-checked', 'false');
-      refreshPricePills();
+      document.getElementById('indMathleticusMealBox').classList.remove('visible');
+      document.getElementById('bulkMathleticusMealBox').classList.remove('visible');
+      setIndMathleticusMeal(false);
+      setBulkMathleticusMeal(false);
+      ['publicSchoolToggle', 'bulkPublicToggle'].forEach(id => {
+        const t = document.getElementById(id);
+        t.classList.remove('active');
+        t.setAttribute('aria-checked', 'false');
+      });
+      refreshIndPrices();
+      refreshBulkPrices();
+      renderBulkRoster();
       updatePersonalization();
-      updateTotalDisplay();
       renderStage();
     }
 
     /* =========================================
-       EVENTS & KEYBOARD SHORTCUTS
+       EVENTS & MOBILE SCROLL GUARD
        ========================================= */
     btnPrev.addEventListener('click', goBack);
     btnNext.addEventListener('click', goNext);
@@ -2316,17 +3230,21 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
-        if (document.activeElement.tagName === 'BUTTON') return;
+        if (document.activeElement.tagName === 'BUTTON' || document.activeElement.tagName === 'SELECT') return;
+        if (getCurrentStepId() === 'bulk-students' && document.activeElement.id === 'mStuName') {
+          e.preventDefault();
+          addManualStudent();
+          return;
+        }
         e.preventDefault();
         goNext();
-      } else if (e.key === 'ArrowRight' && document.activeElement.tagName !== 'INPUT') {
+      } else if (e.key === 'ArrowRight' && !['INPUT', 'SELECT'].includes(document.activeElement.tagName)) {
         goNext();
-      } else if (e.key === 'ArrowLeft' && document.activeElement.tagName !== 'INPUT') {
+      } else if (e.key === 'ArrowLeft' && !['INPUT', 'SELECT'].includes(document.activeElement.tagName)) {
         goBack();
       }
     });
 
-    // Prevent mobile browsers from shifting the stage horizontally when keyboard/autofill opens
     function resetHorizontalScroll() {
       window.scrollTo(0, 0);
       document.documentElement.scrollLeft = 0;
@@ -2337,7 +3255,7 @@
       if (stage) stage.scrollLeft = 0;
     }
 
-    document.querySelectorAll('input').forEach(inp => {
+    document.querySelectorAll('input, select').forEach(inp => {
       inp.addEventListener('focus', () => setTimeout(resetHorizontalScroll, 60));
       inp.addEventListener('blur', () => setTimeout(resetHorizontalScroll, 60));
     });
